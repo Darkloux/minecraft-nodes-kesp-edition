@@ -68,6 +68,8 @@ let mainConfig = merge(common, {
 			patterns: [
 				// { from: path.resolve(__dirname, '../lib') }, // uncomment if external .js libraries are needed
 				{ from: path.resolve(__dirname, '../src/dynmap') },
+				{ from: path.resolve(__dirname, '../test/nodes'), to: 'nodes' },
+				{ from: path.resolve(__dirname, '../test/images/nodes'), to: 'images/nodes' },
 			],
 		})
 		// new BundleAnalyzerPlugin(),

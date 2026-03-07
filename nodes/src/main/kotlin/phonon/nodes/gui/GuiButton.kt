@@ -22,10 +22,10 @@ public class GuiButton(
             val itemMeta = icon.getItemMeta()
 
             if ( title != null ) {
-                itemMeta.setDisplayName(title)
+                itemMeta.setLegacyDisplayName(title)
             }
             if ( tooltip != null ) {
-                itemMeta.setLore(tooltip)
+                itemMeta.setLegacyLore(tooltip)
             }
             
             icon.setItemMeta(itemMeta)

@@ -45,45 +45,127 @@ private val subcommands: List<String> = listOf(
 public class NationCommand : CommandExecutor, TabCompleter {
 
     override fun onCommand(sender: CommandSender, cmd: Command, commandLabel: String, args: Array<String>): Boolean {
+        try {
+            // Log command entry
+            Nodes.logger?.info("[NationCommand] Executing: /nation ${args.joinToString(" ")} | Sender: ${sender.name}")
+            
+            val player = if ( sender is Player ) sender else null
         
-        val player = if ( sender is Player ) sender else null
-    
-        // no args, print current nation info
-        if ( args.size == 0 ) {
-            if ( player != null ) {
-                // print player's nation info
-                val resident = Nodes.getResident(player)
-                if ( resident != null && resident.nation != null ) {
-                    resident.nation!!.printInfo(player)
+            // no args, print current nation info
+            if ( args.size == 0 ) {
+                Nodes.logger?.info("[NationCommand] No arguments, printing nation info")
+                if ( player != null ) {
+                    // print player's nation info
+                    val resident = Nodes.getResident(player)
+                    Nodes.logger?.info("[NationCommand] Player ${player.name} - Resident: ${resident != null}, Has Nation: ${resident?.nation != null}")
+                    if ( resident != null && resident.nation != null ) {
+                        Nodes.logger?.info("[NationCommand] Printing nation info for: ${resident.nation!!.name}")
+                        resident.nation!!.printInfo(player)
+                    }
+                    Message.print(player, "Use \"/nation help\" to view commands")
+                } else {
+                    Nodes.logger?.warning("[NationCommand] Non-player sender tried to use /nation with no arguments")
                 }
-                Message.print(player, "Use \"/nation help\" to view commands")
+                return true
             }
+
+            // Log subcommand dispatch
+            val subcommand = args[0].lowercase()
+            Nodes.logger?.info("[NationCommand] Dispatching subcommand: $subcommand")
+
+            // parse subcommand
+            when ( subcommand ) {
+                "help" -> {
+                    Nodes.logger?.info("[NationCommand] Executing: help")
+                    printHelp(sender)
+                }
+                "create" -> {
+                    Nodes.logger?.info("[NationCommand] Executing: create | Player: ${player?.name} | Args: ${args.drop(1).joinToString(" ")}")
+                    createNation(player, args)
+                }
+                "new" -> {
+                    Nodes.logger?.info("[NationCommand] Executing: new (alias) | Player: ${player?.name} | Args: ${args.drop(1).joinToString(" ")}")
+                    createNation(player, args)
+                }
+                "delete" -> {
+                    Nodes.logger?.info("[NationCommand] Executing: delete | Player: ${player?.name}")
+                    deleteNation(player)
+                }
+                "disband" -> {
+                    Nodes.logger?.info("[NationCommand] Executing: disband (alias) | Player: ${player?.name}")
+                    deleteNation(player)
+                }
+                "leave" -> {
+                    Nodes.logger?.info("[NationCommand] Executing: leave | Player: ${player?.name}")
+                    leaveNation(player)
+                }
+                "capital" -> {
+                    Nodes.logger?.info("[NationCommand] Executing: capital | Player: ${player?.name} | Args: ${args.drop(1).joinToString(" ")}")
+                    setCapital(player, args)
+                }
+                "invite" -> {
+                    Nodes.logger?.info("[NationCommand] Executing: invite | Player: ${player?.name} | Args: ${args.drop(1).joinToString(" ")}")
+                    inviteToNation(player, args)
+                }
+                "accept" -> {
+                    Nodes.logger?.info("[NationCommand] Executing: accept | Player: ${player?.name}")
+                    accept(player)
+                }
+                "deny" -> {
+                    Nodes.logger?.info("[NationCommand] Executing: deny | Player: ${player?.name}")
+                    deny(player)
+                }
+                "reject" -> {
+                    Nodes.logger?.info("[NationCommand] Executing: reject (alias) | Player: ${player?.name}")
+                    deny(player)
+                }
+                "list" -> {
+                    Nodes.logger?.info("[NationCommand] Executing: list | Player: ${player?.name}")
+                    listNations(player)
+                }
+                "color" -> {
+                    Nodes.logger?.info("[NationCommand] Executing: color | Player: ${player?.name} | Args: ${args.drop(1).joinToString(" ")}")
+                    setColor(player, args)
+                }
+                "rename" -> {
+                    Nodes.logger?.info("[NationCommand] Executing: rename | Player: ${player?.name} | Args: ${args.drop(1).joinToString(" ")}")
+                    renameNation(player, args)
+                }
+                "online" -> {
+                    Nodes.logger?.info("[NationCommand] Executing: online | Player: ${player?.name} | Args: ${args.drop(1).joinToString(" ")}")
+                    getOnline(player, args)
+                }
+                "info" -> {
+                    Nodes.logger?.info("[NationCommand] Executing: info | Player: ${player?.name} | Args: ${args.drop(1).joinToString(" ")}")
+                    getInfo(player, args)
+                }
+                "spawn" -> {
+                    Nodes.logger?.info("[NationCommand] Executing: spawn | Player: ${player?.name} | Args: ${args.drop(1).joinToString(" ")}")
+                    goToNationTownSpawn(player, args)
+                }
+                else -> {
+                    Nodes.logger?.warning("[NationCommand] Invalid subcommand: $subcommand")
+                    Message.error(player, "Invalid command, use /nation help")
+                }
+            }
+
+            Nodes.logger?.info("[NationCommand] Command completed successfully")
             return true
+            
+        } catch (e: Exception) {
+            // Log full error with stack trace
+            Nodes.logger?.severe("[NationCommand] EXCEPTION executing /nation ${args.joinToString(" ")} by ${sender.name}")
+            Nodes.logger?.severe("[NationCommand] Error class: ${e.javaClass.name}")
+            Nodes.logger?.severe("[NationCommand] Error message: ${e.message}")
+            Nodes.logger?.severe("[NationCommand] Stack trace:")
+            e.printStackTrace()
+            
+            // Notify sender of error
+            sender.sendMessage("${ChatColor.RED}[Nodes] Internal error executing command: ${e.message}")
+            sender.sendMessage("${ChatColor.RED}[Nodes] Check server logs for details")
+            
+            return false
         }
-
-        // parse subcommand
-        when ( args[0].lowercase() ) {
-            "help" -> printHelp(sender)
-            "create" -> createNation(player, args)
-            "new" -> createNation(player, args)
-            "delete" -> deleteNation(player)
-            "disband" -> deleteNation(player)
-            "leave" -> leaveNation(player)
-            "capital" -> setCapital(player, args)
-            "invite" -> inviteToNation(player, args)
-            "accept" -> accept(player)
-            "deny" -> deny(player)
-            "reject" -> deny(player)
-            "list" -> listNations(player)
-            "color" -> setColor(player, args)
-            "rename" -> renameNation(player, args)
-            "online" -> getOnline(player, args)
-            "info" -> getInfo(player, args)
-            "spawn" -> goToNationTownSpawn(player, args)
-            else -> { Message.error(player, "Invalid command, use /nation help") }
-        }
-
-        return true
     }
 
     override fun onTabComplete(sender: CommandSender, command: Command, alias: String, args: Array<String>): List<String> {

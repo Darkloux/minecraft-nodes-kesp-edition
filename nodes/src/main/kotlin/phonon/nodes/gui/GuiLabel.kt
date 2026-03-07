@@ -20,8 +20,8 @@ public class GuiLabel(
     // set icon meta
     init {
         val itemMeta = icon.getItemMeta()
-        itemMeta.setDisplayName(title)
-        itemMeta.setLore(tooltip)
+        itemMeta.setLegacyDisplayName(title)
+        itemMeta.setLegacyLore(tooltip)
         icon.setItemMeta(itemMeta)
     }
     

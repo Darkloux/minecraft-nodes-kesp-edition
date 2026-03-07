@@ -13,8 +13,8 @@ public fun ItemIcon(
 ): ItemStack {
 
     val itemMeta = icon.getItemMeta()
-    itemMeta.setDisplayName(title)
-    itemMeta.setLore(tooltip)
+    itemMeta.setLegacyDisplayName(title)
+    itemMeta.setLegacyLore(tooltip)
     icon.setItemMeta(itemMeta)
 
     return icon

@@ -30,42 +30,68 @@ import phonon.nodes.utils.string.filterTownOrNation
 public class UnallyCommand : CommandExecutor, TabCompleter {
 
     override fun onCommand(sender: CommandSender, cmd: Command, commandLabel: String, args: Array<String>): Boolean {
-        
-        // no args, print help
-        if ( args.size == 0 ) {
-            printHelp(sender)
-            return true
-        }
+        try {
+            // Log command entry
+            Nodes.logger?.info("[UnallyCommand] Executing: /unally ${args.joinToString(" ")} | Sender: ${sender.name}")
+            
+            // no args, print help
+            if ( args.size == 0 ) {
+                Nodes.logger?.info("[UnallyCommand] No arguments, printing help")
+                printHelp(sender)
+                return true
+            }
 
-        if ( !(sender is Player) ) {
-            return true
-        }
+            if ( !(sender is Player) ) {
+                Nodes.logger?.warning("[UnallyCommand] Non-player sender tried to use /unally")
+                return true
+            }
 
-        val player: Player = sender
-        val resident = Nodes.getResident(player)
-        if ( resident == null ) {
-            return true
-        }
-        
-        val town = resident.town
-        if ( town == null ) {
-            return true
-        }
+            val player: Player = sender
+            val resident = Nodes.getResident(player)
+            if ( resident == null ) {
+                Nodes.logger?.warning("[UnallyCommand] Player ${player.name} has no resident data")
+                return true
+            }
+            
+            val town = resident.town
+            if ( town == null ) {
+                Nodes.logger?.info("[UnallyCommand] Player ${player.name} has no town")
+                return true
+            }
 
-        val nation = town.nation
-        if ( nation !== null && town !== nation.capital ) {
-            Message.error(player, "Only the nation's capital town can offer/accept alliances")
+            val nation = town.nation
+            if ( nation !== null && town !== nation.capital ) {
+                Nodes.logger?.info("[UnallyCommand] Town ${town.name} is not capital of nation ${nation.name}")
+                Message.error(player, "Only the nation's capital town can offer/accept alliances")
+                return true
+            }
+
+            if ( resident !== town.leader && !town.officers.contains(resident) ) {
+                Nodes.logger?.info("[UnallyCommand] Player ${player.name} is not leader/officer of town ${town.name}")
+                Message.error(player, "Only the leader and officers can offer/accept alliances")
+                return true
+            }
+
+            Nodes.logger?.info("[UnallyCommand] Parsing unally target: ${args.joinToString(" ")}")
+            parseTownOrNationName(player, args, town, nation)
+
+            Nodes.logger?.info("[UnallyCommand] Command completed successfully")
             return true
+            
+        } catch (e: Exception) {
+            // Log full error with stack trace
+            Nodes.logger?.severe("[UnallyCommand] EXCEPTION executing /unally ${args.joinToString(" ")} by ${sender.name}")
+            Nodes.logger?.severe("[UnallyCommand] Error class: ${e.javaClass.name}")
+            Nodes.logger?.severe("[UnallyCommand] Error message: ${e.message}")
+            Nodes.logger?.severe("[UnallyCommand] Stack trace:")
+            e.printStackTrace()
+            
+            // Notify sender of error
+            sender.sendMessage("${ChatColor.RED}[Nodes] Internal error executing command: ${e.message}")
+            sender.sendMessage("${ChatColor.RED}[Nodes] Check server logs for details")
+            
+            return false
         }
-
-        if ( resident !== town.leader && !town.officers.contains(resident) ) {
-            Message.error(player, "Only the leader and officers can offer/accept alliances")
-            return true
-        }
-
-        parseTownOrNationName(player, args, town, nation)
-
-        return true
     }
 
     override fun onTabComplete(sender: CommandSender, command: Command, alias: String, args: Array<String>): List<String> {

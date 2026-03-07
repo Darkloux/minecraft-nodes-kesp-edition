@@ -18,6 +18,7 @@
 
 package phonon.nodes.objects
 
+import net.kyori.adventure.text.Component
 import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.entity.EntityType
@@ -38,7 +39,7 @@ public class IncomeInventory: InventoryHolder {
     val storageSpawnEgg: EnumMap<EntityType, Int> = EnumMap<EntityType, Int>(EntityType::class.java)
 
     // inventory gui object, only populate when open
-    val _inventory: Inventory = Bukkit.createInventory(this, 54, "Town Income")
+    val _inventory: Inventory = Bukkit.createInventory(this, 54, Component.text("Town Income"))
 
     // internal, add items to storage
     private fun _add(mat: Material, amount: Int) {

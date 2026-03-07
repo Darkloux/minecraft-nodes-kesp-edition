@@ -24,8 +24,7 @@ public object WarDeserializer {
 
     // parse war.json data file
     public fun fromJson(path: Path) {
-        // val json = JsonParser.parseReader(FileReader(path.toString())) // newer gson
-        val json = JsonParser().parse(FileReader(path.toString()))        // gson bundled in bukkit/spigot
+        val json = JsonParser.parseReader(FileReader(path.toString()))
         val jsonObj = json.getAsJsonObject()
 
         // parse war state and flags

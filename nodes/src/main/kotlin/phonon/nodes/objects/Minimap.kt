@@ -18,9 +18,11 @@
 
 package phonon.nodes.objects
 
+import net.kyori.adventure.text.Component
 import org.bukkit.Bukkit
 import org.bukkit.ChatColor
 import org.bukkit.entity.Player
+import org.bukkit.scoreboard.Criteria
 import org.bukkit.scoreboard.DisplaySlot
 import org.bukkit.scoreboard.Objective
 import org.bukkit.scoreboard.Scoreboard
@@ -82,9 +84,13 @@ public class Minimap(
             team.addEntry(player.getName())
         }
 
-        val objective = scoreboard.getObjective("player") ?: scoreboard.registerNewObjective("player", "minimap", "Minimap")
+        // Paper 1.21.4: registerNewObjective requires Criteria and Component displayName
+        val objective = scoreboard.getObjective("player") ?: scoreboard.registerNewObjective(
+            "player",
+            Criteria.DUMMY,
+            Component.text("Minimap")
+        )
         objective.setDisplaySlot(DisplaySlot.SIDEBAR)
-        // objective.setDisplayName("Minimap")
 
         this.scoreboard = scoreboard
         this.objective = objective

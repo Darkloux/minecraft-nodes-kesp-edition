@@ -9,6 +9,7 @@
 
 package phonon.nodes.objects
 
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer
 import org.bukkit.Bukkit
 import org.bukkit.ChatColor
 import org.bukkit.entity.Player
@@ -136,7 +137,9 @@ public object Nametag {
         for ( town in Nodes.towns.values ) {
             val townNametagId = "t${town.townNametagId}"
             val teamTown = scoreboard.registerNewTeam(townNametagId)
-            teamTown.setPrefix(townNametagViewedByPlayer(town, player))
+            // Paper 1.21.4: prefix() requires Component (convert legacy ChatColor string)
+            val prefixText = townNametagViewedByPlayer(town, player)
+            teamTown.prefix(LegacyComponentSerializer.legacySection().deserialize(prefixText))
             teamTown.setOption(Team.Option.NAME_TAG_VISIBILITY, Team.OptionStatus.ALWAYS)
         }
 
@@ -146,11 +149,13 @@ public object Nametag {
             if ( player === otherPlayer ) {
                 val team = scoreboard.getTeam("player") ?: scoreboard.registerNewTeam("player")
                 if ( town !== null ) {
-                    team.setPrefix(townNametagViewedByPlayer(town, player))
+                    // Paper 1.21.4: prefix() requires Component
+                    val prefixText = townNametagViewedByPlayer(town, player)
+                    team.prefix(LegacyComponentSerializer.legacySection().deserialize(prefixText))
                     team.setOption(Team.Option.NAME_TAG_VISIBILITY, Team.OptionStatus.ALWAYS)
                 }
                 else {
-                    team.setPrefix("")
+                    team.prefix(LegacyComponentSerializer.legacySection().deserialize(""))
                     team.setOption(Team.Option.NAME_TAG_VISIBILITY, Team.OptionStatus.NEVER)
                 }
                 if ( !team.hasEntry(player.getName()) ) {

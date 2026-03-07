@@ -24,44 +24,73 @@ import phonon.nodes.war.Truce
 public class TruceCommand : CommandExecutor, TabCompleter {
 
     override fun onCommand(sender: CommandSender, cmd: Command, commandLabel: String, args: Array<String>): Boolean {
+        try {
+            // Log command entry
+            Nodes.logger?.info("[TruceCommand] Executing: /truce ${args.joinToString(" ")} | Sender: ${sender.name}")
 
-        // no args, use sender's town
-        if ( args.size == 0 ) {
-            if ( !(sender is Player) ) {
-                return true
-            }
-    
-            val player: Player = sender
-            val resident = Nodes.getResident(player)
-            if ( resident == null ) {
-                return true
-            }
-            
-            val town = resident.town
-            if ( town == null ) {
-                Message.error(player, "You have no town")
-                return true
-            }
+            // no args, use sender's town
+            if ( args.size == 0 ) {
+                Nodes.logger?.info("[TruceCommand] No arguments, showing sender's town truces")
+                
+                if ( !(sender is Player) ) {
+                    Nodes.logger?.warning("[TruceCommand] Non-player sender tried to use /truce with no arguments")
+                    return true
+                }
+        
+                val player: Player = sender
+                val resident = Nodes.getResident(player)
+                if ( resident == null ) {
+                    Nodes.logger?.warning("[TruceCommand] Player ${player.name} has no resident data")
+                    return true
+                }
+                
+                val town = resident.town
+                if ( town == null ) {
+                    Nodes.logger?.info("[TruceCommand] Player ${player.name} has no town")
+                    Message.error(player, "You have no town")
+                    return true
+                }
 
-            printTownTruces(player, town)
-        }
-        // parse town name
-        else if ( args.size >= 1 ) {
-            val townName = args[0]
-            val town = Nodes.getTownFromName(townName)
-            if ( town !== null ) {
-                printTownTruces(sender, town)
+                Nodes.logger?.info("[TruceCommand] Printing truces for town ${town.name}")
+                printTownTruces(player, town)
+            }
+            // parse town name
+            else if ( args.size >= 1 ) {
+                val townName = args[0]
+                Nodes.logger?.info("[TruceCommand] Looking up town: $townName")
+                
+                val town = Nodes.getTownFromName(townName)
+                if ( town !== null ) {
+                    Nodes.logger?.info("[TruceCommand] Printing truces for town ${town.name}")
+                    printTownTruces(sender, town)
 
-                if ( sender is Player ) {
-                    Message.print(sender, "Use \"/peace ${townName}\" to negotiate a treaty.")
+                    if ( sender is Player ) {
+                        Message.print(sender, "Use \"/peace ${townName}\" to negotiate a treaty.")
+                    }
+                }
+                else {
+                    Nodes.logger?.warning("[TruceCommand] Town $townName does not exist")
+                    Message.error(sender, "Town \"${townName}\" does not exist")
                 }
             }
-            else {
-                Message.error(sender, "Town \"${townName}\" does not exist")
-            }
-        }
 
-        return true
+            Nodes.logger?.info("[TruceCommand] Command completed successfully")
+            return true
+            
+        } catch (e: Exception) {
+            // Log full error with stack trace
+            Nodes.logger?.severe("[TruceCommand] EXCEPTION executing /truce ${args.joinToString(" ")} by ${sender.name}")
+            Nodes.logger?.severe("[TruceCommand] Error class: ${e.javaClass.name}")
+            Nodes.logger?.severe("[TruceCommand] Error message: ${e.message}")
+            Nodes.logger?.severe("[TruceCommand] Stack trace:")
+            e.printStackTrace()
+            
+            // Notify sender of error
+            sender.sendMessage("${ChatColor.RED}[Nodes] Internal error executing command: ${e.message}")
+            sender.sendMessage("${ChatColor.RED}[Nodes] Check server logs for details")
+            
+            return false
+        }
     }
 
     override fun onTabComplete(sender: CommandSender, command: Command, alias: String, args: Array<String>): List<String> {

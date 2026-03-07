@@ -73,7 +73,7 @@ public val GUI_STAINED_GLASS: List<ItemStack> = enumValues<GuiColor>().map({ c: 
     // val item = ItemStack(Material.STAINED_GLASS_PANE, 1, c.ordinal.toShort())
 
     val meta = item.getItemMeta()
-    meta.setDisplayName(" ")
+    meta.setLegacyDisplayName(" ")
     item.setItemMeta(meta)
 
     item
@@ -87,7 +87,7 @@ public val GUI_CONCRETE: List<ItemStack> = enumValues<GuiColor>().map({ c: GuiCo
     // val item = ItemStack(Material.CONCRETE, 1, c.ordinal.toShort())
 
     val meta = item.getItemMeta()
-    meta.setDisplayName(" ")
+    meta.setLegacyDisplayName(" ")
     item.setItemMeta(meta)
 
     item

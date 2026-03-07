@@ -7,6 +7,7 @@ import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryCloseEvent
 import org.bukkit.event.inventory.InventoryDragEvent
 import phonon.nodes.Nodes
+import phonon.nodes.objects.IncomeInventory
 
 public class NodesIncomeInventoryListener: Listener {
 
@@ -18,8 +19,9 @@ public class NodesIncomeInventoryListener: Listener {
     public fun onInventoryClick(event: InventoryClickEvent) {
         val inventoryClicked = event.getClickedInventory()
         val inventoryView = event.getView()
+        val isTownIncomeView = inventoryView.getTopInventory().holder is IncomeInventory
 
-        if ( inventoryClicked !== null && inventoryView.title == "Town Income" ) {
+        if ( inventoryClicked !== null && isTownIncomeView ) {
             // disable actions that move items into top view
             // https://hub.spigotmc.org/javadocs/spigot/org/bukkit/event/inventory/InventoryAction.html
             if ( inventoryClicked === inventoryView.getTopInventory() ) {
@@ -47,7 +49,7 @@ public class NodesIncomeInventoryListener: Listener {
     @EventHandler
     public fun onInventoryDrag(event: InventoryDragEvent) {
         val inventoryView = event.getView()
-        if ( inventoryView.title == "Town Income" ) {
+        if ( inventoryView.getTopInventory().holder is IncomeInventory ) {
             // if any slots involved were in top inventory, cancel event
             // use raw inventory slots: large double chest inventory are index range [0, 53]
             for ( slot in event.getRawSlots() ) {
@@ -62,7 +64,7 @@ public class NodesIncomeInventoryListener: Listener {
     @EventHandler
     public fun onInventoryClose(event: InventoryCloseEvent) {
         val inventoryView = event.getView()
-        if ( inventoryView.title == "Town Income" ) {
+        if ( inventoryView.getTopInventory().holder is IncomeInventory ) {
             Nodes.onTownIncomeInventoryClose()
         }
     }

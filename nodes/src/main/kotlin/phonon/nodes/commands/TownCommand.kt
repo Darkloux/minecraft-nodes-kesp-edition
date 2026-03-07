@@ -139,67 +139,213 @@ val MAP_STR_END = arrayOf(
 public class TownCommand : CommandExecutor, TabCompleter {
 
     override fun onCommand(sender: CommandSender, cmd: Command, commandLabel: String, args: Array<String>): Boolean {
+        try {
+            // Log command entry with all parameters
+            Nodes.logger?.info("[TownCommand] Executing: /town ${args.joinToString(" ")} | Sender: ${sender.name} | Type: ${if (sender is Player) "Player" else "Console"}")
+            
+            val player = if ( sender is Player ) sender else null
         
-        val player = if ( sender is Player ) sender else null
-    
-        // no args, print current town info
-        if ( args.size == 0 ) {
-            if ( player != null ) {
-                // print player's town info
-                val resident = Nodes.getResident(player)
-                if ( resident != null && resident.town != null ) {
-                    resident.town!!.printInfo(player)
+            // no args, print current town info
+            if ( args.size == 0 ) {
+                Nodes.logger?.info("[TownCommand] No arguments provided, showing player town info")
+                if ( player != null ) {
+                    // print player's town info
+                    val resident = Nodes.getResident(player)
+                    Nodes.logger?.info("[TownCommand] Player ${player.name} - Resident: ${resident != null}, Has Town: ${resident?.town != null}")
+                    if ( resident != null && resident.town != null ) {
+                        Nodes.logger?.info("[TownCommand] Printing town info for: ${resident.town!!.name}")
+                        resident.town!!.printInfo(player)
+                    }
+                    Message.print(player, "Use \"/town help\" to view commands")
+                } else {
+                    Nodes.logger?.warning("[TownCommand] Non-player sender tried to use /town with no arguments")
                 }
-                Message.print(player, "Use \"/town help\" to view commands")
+                Nodes.logger?.info("[TownCommand] Command completed successfully (no args case)")
+                return true
             }
+
+            // Log subcommand dispatch
+            val subcommand = args[0].lowercase()
+            Nodes.logger?.info("[TownCommand] Dispatching subcommand: $subcommand")
+
+            // parse subcommand
+            when ( subcommand ) {
+                "help" -> {
+                    Nodes.logger?.info("[TownCommand] Executing: help")
+                    printHelp(sender)
+                }
+                "create" -> {
+                    Nodes.logger?.info("[TownCommand] Executing: create | Player: ${player?.name}")
+                    createTown(player, args)
+                }
+                "new" -> {
+                    Nodes.logger?.info("[TownCommand] Executing: new (alias for create) | Player: ${player?.name}")
+                    createTown(player, args)
+                }
+                "delete" -> {
+                    Nodes.logger?.info("[TownCommand] Executing: delete | Player: ${player?.name}")
+                    deleteTown(player)
+                }
+                "disband" -> {
+                    Nodes.logger?.info("[TownCommand] Executing: disband (alias for delete) | Player: ${player?.name}")
+                    deleteTown(player)
+                }
+                "officer" -> {
+                    Nodes.logger?.info("[TownCommand] Executing: officer | Player: ${player?.name} | Args: ${args.drop(1).joinToString(" ")}")
+                    setOfficer(player, args, null)
+                }
+                "promote" -> {
+                    Nodes.logger?.info("[TownCommand] Executing: promote | Player: ${player?.name} | Args: ${args.drop(1).joinToString(" ")}")
+                    setOfficer(player, args, true)
+                }
+                "demote" -> {
+                    Nodes.logger?.info("[TownCommand] Executing: demote | Player: ${player?.name} | Args: ${args.drop(1).joinToString(" ")}")
+                    setOfficer(player, args, false)
+                }
+                "leader" -> {
+                    Nodes.logger?.info("[TownCommand] Executing: leader | Player: ${player?.name} | Args: ${args.drop(1).joinToString(" ")}")
+                    setLeader(player, args)
+                }
+                "apply" -> {
+                    Nodes.logger?.info("[TownCommand] Executing: apply | Player: ${player?.name} | Args: ${args.drop(1).joinToString(" ")}")
+                    appToTown(player, args)
+                }
+                "join" -> {
+                    Nodes.logger?.info("[TownCommand] Executing: join (alias for apply) | Player: ${player?.name} | Args: ${args.drop(1).joinToString(" ")}")
+                    appToTown(player, args)
+                }
+                "invite" -> {
+                    Nodes.logger?.info("[TownCommand] Executing: invite | Player: ${player?.name} | Args: ${args.drop(1).joinToString(" ")}")
+                    invite(player, args)
+                }
+                "accept" -> {
+                    Nodes.logger?.info("[TownCommand] Executing: accept | Player: ${player?.name}")
+                    accept(player, args)
+                }
+                "deny" -> {
+                    Nodes.logger?.info("[TownCommand] Executing: deny | Player: ${player?.name}")
+                    deny(player, args)
+                }
+                "reject" -> {
+                    Nodes.logger?.info("[TownCommand] Executing: reject (alias for deny) | Player: ${player?.name}")
+                    deny(player, args)
+                }
+                "leave" -> {
+                    Nodes.logger?.info("[TownCommand] Executing: leave | Player: ${player?.name}")
+                    leaveTown(player)
+                }
+                "kick" -> {
+                    Nodes.logger?.info("[TownCommand] Executing: kick | Player: ${player?.name} | Args: ${args.drop(1).joinToString(" ")}")
+                    kickFromTown(player, args)
+                }
+                "spawn" -> {
+                    Nodes.logger?.info("[TownCommand] Executing: spawn | Player: ${player?.name} | Args: ${args.drop(1).joinToString(" ")}")
+                    goToSpawn(player, args)
+                }
+                "setspawn" -> {
+                    Nodes.logger?.info("[TownCommand] Executing: setspawn | Player: ${player?.name}")
+                    setSpawn(player)
+                }
+                "list" -> {
+                    Nodes.logger?.info("[TownCommand] Executing: list | Player: ${player?.name}")
+                    listTowns(player)
+                }
+                "info" -> {
+                    Nodes.logger?.info("[TownCommand] Executing: info | Player: ${player?.name} | Args: ${args.drop(1).joinToString(" ")}")
+                    getInfo(player, args)
+                }
+                "online" -> {
+                    Nodes.logger?.info("[TownCommand] Executing: online | Player: ${player?.name} | Args: ${args.drop(1).joinToString(" ")}")
+                    getOnline(player, args)
+                }
+                "color" -> {
+                    Nodes.logger?.info("[TownCommand] Executing: color | Player: ${player?.name} | Args: ${args.drop(1).joinToString(" ")}")
+                    setColor(player, args)
+                }
+                "claim" -> {
+                    Nodes.logger?.info("[TownCommand] Executing: claim | Player: ${player?.name}")
+                    claimTerritory(player)
+                }
+                "unclaim" -> {
+                    Nodes.logger?.info("[TownCommand] Executing: unclaim | Player: ${player?.name}")
+                    unclaimTerritory(player)
+                }
+                "income" -> {
+                    Nodes.logger?.info("[TownCommand] Executing: income | Player: ${player?.name}")
+                    getIncome(player)
+                }
+                "prefix" -> {
+                    Nodes.logger?.info("[TownCommand] Executing: prefix | Player: ${player?.name} | Args: ${args.drop(1).joinToString(" ")}")
+                    prefix(player, args)
+                }
+                "suffix" -> {
+                    Nodes.logger?.info("[TownCommand] Executing: suffix | Player: ${player?.name} | Args: ${args.drop(1).joinToString(" ")}")
+                    suffix(player, args)
+                }
+                "rename" -> {
+                    Nodes.logger?.info("[TownCommand] Executing: rename | Player: ${player?.name} | Args: ${args.drop(1).joinToString(" ")}")
+                    renameTown(player, args)
+                }
+                "map" -> {
+                    Nodes.logger?.info("[TownCommand] Executing: map | Player: ${player?.name} | Args: ${args.drop(1).joinToString(" ")}")
+                    printMap(player, args)
+                }
+                "minimap" -> {
+                    Nodes.logger?.info("[TownCommand] Executing: minimap | Player: ${player?.name} | Args: ${args.drop(1).joinToString(" ")}")
+                    minimap(player, args)
+                }
+                "perms",
+                "permissions" -> {
+                    Nodes.logger?.info("[TownCommand] Executing: permissions | Player: ${player?.name} | Args: ${args.drop(1).joinToString(" ")}")
+                    setPermissions(player, args)
+                }
+                "protect" -> {
+                    Nodes.logger?.info("[TownCommand] Executing: protect | Player: ${player?.name} | Args: ${args.drop(1).joinToString(" ")}")
+                    protectChests(player, args)
+                }
+                "trust" -> {
+                    Nodes.logger?.info("[TownCommand] Executing: trust | Player: ${player?.name} | Args: ${args.drop(1).joinToString(" ")}")
+                    trustPlayer(player, args, true)
+                }
+                "untrust" -> {
+                    Nodes.logger?.info("[TownCommand] Executing: untrust | Player: ${player?.name} | Args: ${args.drop(1).joinToString(" ")}")
+                    trustPlayer(player, args, false)
+                }
+                "capital" -> {
+                    Nodes.logger?.info("[TownCommand] Executing: capital | Player: ${player?.name} | Args: ${args.drop(1).joinToString(" ")}")
+                    setCapital(player, args)
+                }
+                "annex" -> {
+                    Nodes.logger?.info("[TownCommand] Executing: annex | Player: ${player?.name} | Args: ${args.drop(1).joinToString(" ")}")
+                    annexTerritory(player, args)
+                }
+                "outpost" -> {
+                    Nodes.logger?.info("[TownCommand] Executing: outpost | Sender: ${sender.name} | Args: ${args.drop(1).joinToString(" ")}")
+                    manageOutpost(sender, args)
+                }
+                else -> {
+                    Nodes.logger?.warning("[TownCommand] Invalid subcommand: $subcommand | Full args: ${args.joinToString(" ")}")
+                    Message.error(sender, "Invalid command, use /town help")
+                }
+            }
+
+            Nodes.logger?.info("[TownCommand] Command completed successfully")
             return true
+            
+        } catch (e: Exception) {
+            // Log full error with stack trace
+            Nodes.logger?.severe("[TownCommand] EXCEPTION executing /town ${args.joinToString(" ")} by ${sender.name}")
+            Nodes.logger?.severe("[TownCommand] Error class: ${e.javaClass.name}")
+            Nodes.logger?.severe("[TownCommand] Error message: ${e.message}")
+            Nodes.logger?.severe("[TownCommand] Stack trace:")
+            e.printStackTrace()
+            
+            // Notify sender of error
+            sender.sendMessage("${ChatColor.RED}[Nodes] Internal error executing command: ${e.message}")
+            sender.sendMessage("${ChatColor.RED}[Nodes] Check server logs for details")
+            
+            return false
         }
-
-        // parse subcommand
-        when ( args[0].lowercase() ) {
-            "help" -> printHelp(sender)
-            "create" -> createTown(player, args)
-            "new" -> createTown(player, args)
-            "delete" -> deleteTown(player)
-            "disband" -> deleteTown(player)
-            "officer" -> setOfficer(player, args, null)
-            "promote" -> setOfficer(player, args, true)
-            "demote" -> setOfficer(player, args, false)
-            "leader" -> setLeader(player, args)
-            "apply" -> appToTown(player, args)
-            "join" -> appToTown(player, args)
-            "invite" -> invite(player, args)
-            "accept" -> accept(player, args)
-            "deny" -> deny(player, args)
-            "reject" -> deny(player, args)
-            "leave" -> leaveTown(player)
-            "kick" -> kickFromTown(player, args)
-            "spawn" -> goToSpawn(player, args)
-            "setspawn" -> setSpawn(player)
-            "list" -> listTowns(player)
-            "info" -> getInfo(player, args)
-            "online" -> getOnline(player, args)
-            "color" -> setColor(player, args)
-            "claim" -> claimTerritory(player)
-            "unclaim" -> unclaimTerritory(player)
-            "income" -> getIncome(player)
-            "prefix" -> prefix(player, args)
-            "suffix" -> suffix(player, args)
-            "rename" -> renameTown(player, args)
-            "map" -> printMap(player, args)
-            "minimap" -> minimap(player, args)
-            "perms",
-            "permissions" -> setPermissions(player, args)
-            "protect" -> protectChests(player, args)
-            "trust" -> trustPlayer(player, args, true)
-            "untrust" -> trustPlayer(player, args, false)
-            "capital" -> setCapital(player, args)
-            "annex" -> annexTerritory(player, args)
-            "outpost" -> manageOutpost(sender, args)
-            else -> { Message.error(sender, "Invalid command, use /town help") }
-        }
-
-        return true
     }
 
     override fun onTabComplete(sender: CommandSender, command: Command, alias: String, args: Array<String>): List<String> {

@@ -156,7 +156,7 @@ public object Truce {
         Truce.truces.clear()
         Truce.trucesByTown.clear()
 
-        val json = JsonParser().parse(jsonString).getAsJsonObject()
+        val json = JsonParser.parseString(jsonString).getAsJsonObject()
 
         val truceList = json.get("truce")?.getAsJsonArray()
         if ( truceList !== null ) {

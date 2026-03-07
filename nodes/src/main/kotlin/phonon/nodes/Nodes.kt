@@ -8,6 +8,7 @@ import kotlin.system.measureNanoTime
 import java.util.EnumMap
 import java.util.EnumSet
 import java.util.UUID
+import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ThreadLocalRandom
 import java.util.concurrent.Future
 import java.io.IOException
@@ -836,7 +837,20 @@ public object Nodes {
     }
 
     public fun getChunkFromCoord(coord: Coord, world: World): Chunk? {
-       return Bukkit.getWorld(world.name)?.getChunkAt(coord.x, coord.z)
+       val bukkitWorld = Bukkit.getWorld(world.name) ?: return null
+       return if ( bukkitWorld.isChunkLoaded(coord.x, coord.z) ) {
+           bukkitWorld.getChunkAt(coord.x, coord.z)
+       } else {
+           null
+       }
+    }
+
+    public fun getChunkFromCoordAsync(coord: Coord, world: World): CompletableFuture<Chunk?> {
+        val bukkitWorld = Bukkit.getWorld(world.name)
+        if ( bukkitWorld == null ) {
+            return CompletableFuture.completedFuture(null)
+        }
+        return bukkitWorld.getChunkAtAsync(coord.x, coord.z).thenApply { chunk -> chunk }
     }
 
     // default spawn location: returns region ~center of
@@ -3305,7 +3319,7 @@ public object Nodes {
 
         // create repeating event to spawn particles each second
         val task = object: BukkitRunnable() {
-            private val particle = Particle.VILLAGER_HAPPY
+            private val particle = Particle.HAPPY_VILLAGER
             private val particleCount = 3
             private val randomOffsetXZ = 0.05
             private val randomOffsetY = 0.1

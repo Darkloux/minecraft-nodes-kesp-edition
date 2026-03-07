@@ -42,7 +42,7 @@ val ICON_EMPTY = ItemStack(Material.AIR, 1)
 
 // icon for letting other party occupy your territory
 val ICON_OCCUPY = ItemIcon(
-    ItemStack(Material.DIRT, 1, 2.toShort()),
+    ItemStack(Material.PODZOL, 1),
     "${ChatColor.RED}${ChatColor.BOLD}Territory Occupation",
     listOf(
         "${ChatColor.WHITE}Give territories for occupation, or transfer occupied territories",
@@ -52,7 +52,7 @@ val ICON_OCCUPY = ItemIcon(
 
 // icon for letting other party annex your territory
 val ICON_ANNEX = ItemIcon(
-    ItemStack(Material.GRASS, 1),
+    ItemStack(Material.GRASS_BLOCK, 1),
     "${ChatColor.RED}${ChatColor.BOLD}Cede Territory",
     listOf(
         "${ChatColor.WHITE}Other town will annex this territory",
@@ -127,7 +127,7 @@ public fun renderTreatyTermOccupation(screen: GuiWindow, x: Int, y: Int, treaty:
         GuiButton(
             x,
             y,
-            ItemStack(Material.DIRT, 1, 2.toShort()),
+            ItemStack(Material.PODZOL, 1),
             title,
             propertiesList + resourcesList,
             { treaty.remove(term) }
@@ -137,7 +137,7 @@ public fun renderTreatyTermOccupation(screen: GuiWindow, x: Int, y: Int, treaty:
         GuiLabel(
             x,
             y,
-            ItemStack(Material.DIRT, 1, 2.toShort()),
+            ItemStack(Material.PODZOL, 1),
             title,
             propertiesList + resourcesList
         ).render(screen)
@@ -173,7 +173,7 @@ public fun renderTreatyTermRelease(screen: GuiWindow, x: Int, y: Int, treaty: Tr
         GuiButton(
             x,
             y,
-            ItemStack(Material.DIRT, 1, 2.toShort()),
+            ItemStack(Material.PODZOL, 1),
             title,
             propertiesList + resourcesList,
             { treaty.remove(term) }
@@ -183,7 +183,7 @@ public fun renderTreatyTermRelease(screen: GuiWindow, x: Int, y: Int, treaty: Tr
         GuiLabel(
             x,
             y,
-            ItemStack(Material.DIRT, 1, 2.toShort()),
+            ItemStack(Material.PODZOL, 1),
             title,
             propertiesList + resourcesList
         ).render(screen)

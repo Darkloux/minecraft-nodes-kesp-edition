@@ -600,6 +600,11 @@ const Nodes = {
 
 
     initialize: (options, callback) => {
+        if (options.disableDynmapUpdates === true && options.dynmap) {
+            // Standalone mode: stop dynmap live polling against /up/world/* endpoints.
+            options.dynmap.update = function () {};
+        }
+
         Nodes.editorContainer = options.container;
         Nodes.editorContainerRoot = createRoot(options.container);
         Nodes.portTooltipContainer = options.portTooltipContainer;

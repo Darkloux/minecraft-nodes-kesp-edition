@@ -127,38 +127,119 @@ private val DEBUG_SUBCOMMANDS: List<String> = listOf(
 public class NodesAdminCommand : CommandExecutor, TabCompleter {
 
     override fun onCommand(sender: CommandSender, cmd: Command, commandLabel: String, args: Array<String>): Boolean {
+        try {
+            // Log command entry
+            Nodes.logger?.info("[NodesAdminCommand] Executing: /nodesadmin ${args.joinToString(" ")} | Sender: ${sender.name}")
             
-        // no args, print plugin info
-        if ( args.size == 0 ) {
-            Message.print(sender, "${ChatColor.BOLD}Nodes ${Nodes.version}")
-            printHelp(sender)
+            // no args, print plugin info
+            if ( args.size == 0 ) {
+                Nodes.logger?.info("[NodesAdminCommand] No arguments, printing plugin info and help")
+                Message.print(sender, "${ChatColor.BOLD}Nodes ${Nodes.version}")
+                printHelp(sender)
+                return true
+            }
+
+            // Log subcommand dispatch
+            val subcommand = args[0].lowercase()
+            Nodes.logger?.info("[NodesAdminCommand] Dispatching subcommand: $subcommand")
+
+            // parse subcommand
+            when ( subcommand ) {
+                "help" -> {
+                    Nodes.logger?.info("[NodesAdminCommand] Executing: help")
+                    printHelp(sender)
+                }
+                "reload" -> {
+                    Nodes.logger?.info("[NodesAdminCommand] Executing: reload | Args: ${args.drop(1).joinToString(" ")}")
+                    reload(sender, args)
+                }
+                "war" -> {
+                    Nodes.logger?.info("[NodesAdminCommand] Executing: war | Args: ${args.drop(1).joinToString(" ")}")
+                    war(sender, args)
+                }
+                "resident" -> {
+                    Nodes.logger?.info("[NodesAdminCommand] Executing: resident | Args: ${args.drop(1).joinToString(" ")}")
+                    manageResident(sender, args)
+                }
+                "town" -> {
+                    Nodes.logger?.info("[NodesAdminCommand] Executing: town | Args: ${args.drop(1).joinToString(" ")}")
+                    manageTown(sender, args)
+                }
+                "nation" -> {
+                    Nodes.logger?.info("[NodesAdminCommand] Executing: nation | Args: ${args.drop(1).joinToString(" ")}")
+                    manageNation(sender, args)
+                }
+                "enemy" -> {
+                    Nodes.logger?.info("[NodesAdminCommand] Executing: enemy | Args: ${args.drop(1).joinToString(" ")}")
+                    setEnemy(sender, args)
+                }
+                "peace" -> {
+                    Nodes.logger?.info("[NodesAdminCommand] Executing: peace | Args: ${args.drop(1).joinToString(" ")}")
+                    setPeace(sender, args)
+                }
+                "ally" -> {
+                    Nodes.logger?.info("[NodesAdminCommand] Executing: ally | Args: ${args.drop(1).joinToString(" ")}")
+                    setAlly(sender, args)
+                }
+                "allyremove" -> {
+                    Nodes.logger?.info("[NodesAdminCommand] Executing: allyremove | Args: ${args.drop(1).joinToString(" ")}")
+                    removeAlly(sender, args)
+                }
+                "truce" -> {
+                    Nodes.logger?.info("[NodesAdminCommand] Executing: truce | Args: ${args.drop(1).joinToString(" ")}")
+                    setTruce(sender, args)
+                }
+                "truceremove" -> {
+                    Nodes.logger?.info("[NodesAdminCommand] Executing: truceremove | Args: ${args.drop(1).joinToString(" ")}")
+                    removeTruce(sender, args)
+                }
+                "treaty" -> {
+                    Nodes.logger?.info("[NodesAdminCommand] Executing: treaty | Args: ${args.drop(1).joinToString(" ")}")
+                    manageTreaty(sender, args)
+                }
+                "save" -> {
+                    Nodes.logger?.info("[NodesAdminCommand] Executing: save | Args: ${args.drop(1).joinToString(" ")}")
+                    saveWorld(sender, args)
+                }
+                "load" -> {
+                    Nodes.logger?.info("[NodesAdminCommand] Executing: load")
+                    loadWorld(sender)
+                }
+                "runincome" -> {
+                    Nodes.logger?.info("[NodesAdminCommand] Executing: runincome")
+                    Nodes.runIncome()
+                }
+                "playersonline" -> {
+                    Nodes.logger?.info("[NodesAdminCommand] Executing: playersonline")
+                    Nodes.refreshPlayersOnline()
+                }
+                "debug" -> {
+                    Nodes.logger?.info("[NodesAdminCommand] Executing: debug | Args: ${args.drop(1).joinToString(" ")}")
+                    debugger(sender, args)
+                }
+                else -> {
+                    Nodes.logger?.warning("[NodesAdminCommand] Invalid subcommand: $subcommand")
+                    Message.error(sender, "Invalid command, use \"/nodesadmin help\"")
+                }
+            }
+
+            Nodes.logger?.info("[NodesAdminCommand] Command completed successfully")
             return true
+            
+        } catch (e: Exception) {
+            // Log full error with stack trace
+            Nodes.logger?.severe("[NodesAdminCommand] EXCEPTION executing /nodesadmin ${args.joinToString(" ")} by ${sender.name}")
+            Nodes.logger?.severe("[NodesAdminCommand] Error class: ${e.javaClass.name}")
+            Nodes.logger?.severe("[NodesAdminCommand] Error message: ${e.message}")
+            Nodes.logger?.severe("[NodesAdminCommand] Stack trace:")
+            e.printStackTrace()
+            
+            // Notify sender of error
+            sender.sendMessage("${ChatColor.RED}[Nodes] Internal error executing command: ${e.message}")
+            sender.sendMessage("${ChatColor.RED}[Nodes] Check server logs for details")
+            
+            return false
         }
-
-        // parse subcommand
-        when ( args[0].lowercase() ) {
-            "help" -> printHelp(sender)
-            "reload" -> reload(sender, args)
-            "war" -> war(sender, args)
-            "resident" -> manageResident(sender, args)
-            "town" -> manageTown(sender, args)
-            "nation" -> manageNation(sender, args)
-            "enemy" -> setEnemy(sender, args)
-            "peace" -> setPeace(sender, args)
-            "ally" -> setAlly(sender, args)
-            "allyremove" -> removeAlly(sender, args)
-            "truce" -> setTruce(sender, args)
-            "truceremove" -> removeTruce(sender, args)
-            "treaty" -> manageTreaty(sender, args)
-            "save" -> saveWorld(sender, args)
-            "load" -> loadWorld(sender)
-            "runincome" -> Nodes.runIncome()
-            "playersonline" -> Nodes.refreshPlayersOnline()
-            "debug" -> debugger(sender, args)
-            else -> { Message.error(sender, "Invalid command, use \"/nodesadmin help\"") }
-        }
-
-        return true
     }
 
     override fun onTabComplete(sender: CommandSender, command: Command, alias: String, args: Array<String>): List<String> {

@@ -1,6 +1,10 @@
 # Minecraft nodes plugin
 ![Nodes map screenshot](docs/src/images/nodes_map_example.jpg)
-Map painting but in block game. Contains server plugin and nodes dynmap viewer/editor extension.
+
+**Nodes** es un plugin de Spigot/Paper que permite pintar mapas dentro del juego de Minecraft.
+Es un sistema de diplomacia, territorios y guerra totalmente integrado con una interfaz web visual
+usando dynmap. Incluye editor en línea, visualizador de mapas, gestión de puertos (warps) y 
+mecánicas avanzadas de conflicto territorial.
 
 **Documentation:** <https://nodes.soy>  
 **Editor:** <https://editor.nodes.soy/earth.html>  
@@ -11,150 +15,232 @@ Map painting but in block game. Contains server plugin and nodes dynmap viewer/e
 # Repo structure
 ```
 minecraft-nodes/
- ├─ docs/                 - Documentation source
- ├─ dynmap/               - Dynmap editor/viewer
- ├─ nodes/                - Dynmap editor/viewer
- |   └─ lib/              - Put built spigot dependency 
- ├─ ports/                - Nodes ports plugin
- └─ scripts/              - Utility scripts
+ ├─ docs/                 - Documentación fuente (mdBook)
+ ├─ dynmap/               - Editor/visor web (React + Rust/WASM)
+ ├─ nodes/                - Plugin principal Spigot/Paper (Kotlin)
+ |   └─ lib/              - Dependencias compartidas
+ ├─ ports/                - Plugin de warps/puertos (Kotlin)
+ ├─ refinery/             - Herramienta auxiliar de procesamiento (Kotlin)
+ └─ scripts/              - Scripts de utilidad (Python)
 ```
 
 
 
 # Build
-This repository contains the following separate projects:
-1.  Nodes main server plugin (root directory)
-2.  Dynmap viewer/editor
-3.  Plugin documentation
-4.  Ports plugin
+
+Este repositorio contiene los siguientes proyectos separados:
+
+1.  **Nodes** - Plugin principal del servidor (lógica de territorios, diplomatía, guerra)
+2.  **Dynmap** - Visor/editor web visual (React + Rust/WASM)
+3.  **Ports** - Plugin de warps/teletransportación integrado con Nodes
+4.  **Refinery** - Herramienta auxiliar de procesamiento (legacy/opcional)
+5.  **Documentación** - Guía completa y manual de usuario
 
 
 
-## 1. Building main server plugin (1.18.2)
-Requirements:
-- Java JDK 17 (current plugin target java version)
+## 1. Building main server plugin (Nodes)
 
-Go inside `nodes/` and run
+El plugin principal implementa toda la lógica de territorios, sistemas de guerra, diplomacia 
+y control de recursos en el servidor. Es un plugin Spigot/Paper escrito en Kotlin.
+
+**Versión por defecto:** 1.21  
+**Versiones soportadas:** 1.21, 1.18.2 (con parámetro `-P 1.18`)  
+**Requirements:** Java JDK 17+
+
+### Building para 1.21 (default)
+Go inside `nodes/` y run:
+```
+./gradlew build
+```
+El JAR compilado `nodes-*.jar` aparecerá en `build/libs/*.jar`.
+
+### Building para 1.18.2 (versión anterior)
+Go inside `nodes/` y run:
 ```
 ./gradlew build -P 1.18
 ```
-Built `nodes-1.18.2-SNAPSHOT-VERSION.jar` will appear in `build/libs/*.jar`.
+El JAR compilado `nodes-1.18.2-SNAPSHOT-*.jar` aparecerá en `build/libs/*.jar`.
 
-To build without kotlin shaded into the jar (e.g. if using separate kotlin
-runtime plugin for example my <https://github.com/phonon/minecraft-kotlin>),
-run with following:
+### Building sin Kotlin embebido
+Por defecto, el build incluye la librería de Kotlin en el JAR (shadow build).
+Si prefieres usar un plugin Kotlin separado, puedes compilar sin embeber Kotlin:
 ```
-./gradlew build -P 1.18 -P no-kotlin
+./gradlew build -P no-kotlin
 ```
+En este caso Nodes dependerá de plugins Kotlin externos como <https://github.com/phonon/minecraft-kotlin>
 
 
-## 1.b. (OLD) Building main server plugin old version (1.16.5)
-Requirements:
-- Java JDK 16 (1.16.5 required plugin target java version)
-- Manually building nms dependencies
-
-In the later 1.18+ version build process, nms dependencies are handled
-by gradle paperweight plugin <https://github.com/PaperMC/paperweight>.
-However, for older versions we need to manually build and include the 
-nms dependency. So this build process for 1.16.5 includes steps needed
-to download, build, and manually include the `spigot-1.16.5.jar` for
-nms dependencies.
-
-First step will be to build spigot and craftbukkit jars:
-- https://www.spigotmc.org/wiki/buildtools/
-- https://www.spigotmc.org/wiki/spigot-nms-and-minecraft-versions-1-16/
-
-
-### 1. Download BuildTools.jar: https://www.spigotmc.org/wiki/buildtools/#running-buildtools
-
-
-### 2. Run BuildTool.jar to build `spigot-1.16.5.jar`.
-```
-java -jar BuildTools.jar --rev 1.16.5
-```
-
-### 3. Put `spigot-1.16.5.jar` into `nodes/lib/`.
-This folder should now have path:
-```
-nodes/lib/spigot-1.16.5.jar
-```
-
-
-### 5. Build final plugin `nodes.jar`:
-Go inside `nodes/` and run
-```
-./gradlew build -P 1.16
-```
-Built `.jar` will appear in `build/libs/*.jar`.
-
-
-### 6. *(Optional)* Build final plugin without `kotlin`:
-By default the build process shadows kotlin runtime dependency
-into the `nodes.jar` so that it can be used as a standalone plugin.
-In situations where `kotlin` runtime is shared across plugins,
-this will build `nodes` without kotlin:
-```
-./gradlew build -P 1.16 -P no-kotlin
-```
-Nodes instead has a soft dependency on any plugin named `kotlin`.
-This is intended for use with this kotlin runtime plugin:
-https://github.com/phonon/minecraft-kotlin
-
-
------------------------------------------------------------
+---
 
 ## 2. Building dynmap viewer/editor
-*See internal folder `dynmap/README.md` for more details*
 
-Requirements:
-- node.js
-- Rust
+El visor/editor web es la interfaz visual del plugin. Permite ver territorios en tiempo real
+y editarlos gráficamente sobre un mapa dynmap. Está construido con React para la UI
+y Rust compilado a WebAssembly para cálculos de geometría y territorios.
 
------------------------------------------------------------
+**Tech stack:**
+- Frontend: React + JavaScript
+- Backend: Rust (compilado a WASM)
+- Build: Webpack + npm
 
-## 3. Building plugin documentation
-### Generating main plugin documentation
-*See `docs/README.md`*
+### Requirements:
+- Node.js
+- Rust nightly (>=1.62.0)
+- wasm-bindgen-cli
 
-Requirements:
-- Rust
+### Building:
+Ver [dynmap/README.md](dynmap/README.md) para instrucciones completas.
 
-### Generating nodes commands documentation
-Requirements:
-- Python 3
+Secuencia rápida:
+```
+cd dynmap
+npm install
+npm run wasm          # Compila Rust → WASM
+npm run build         # Webpack build production
+```
 
-This script reads in documentation comments from in-game command
-files in `src/main/kotlin/phonon/nodes/commands/*` and generates
-documentation for in-game commands:
+El output aparece en `dynmap/build/` y debe copiarse a `plugins/dynmap/web/` en el servidor.
+
+Para desarrollo:
+```
+npm run dev           # Webpack dev server en localhost/test/
+npm run wasm          # Recompila Rust (hot reload)
+```
+
+---
+
+## 3. Building Ports plugin
+
+El plugin Ports proporciona un sistema integrado de warps/teletransportación que funciona
+con el sistema de territorios de Nodes. Permite crear puntos de viaje rápido entre territorios.
+
+**Versión:** 1.21  
+**Requirements:** Java JDK 21, Plugin `nodes` compilado
+
+### Build steps:
+1. Compila primero el plugin `nodes` (ver sección 1)
+2. Asegúrate de que existe `nodes/build/libs/nodes.jar`
+3. Go inside `ports/` y run:
+```
+./gradlew build
+```
+El JAR compilado `nodes-ports-*.jar` aparecerá en `build/libs/*.jar`.
+
+---
+
+## 4. Building Refinery (Herramienta auxiliar)
+
+Refinery es una herramienta de procesamiento auxiliar para el plugin.
+Soporta versiones antiguas de Minecraft (1.16.5, 1.18.2).
+
+**Requirements:** Java JDK 16+
+
+```
+cd refinery
+./gradlew build -P 1.18
+```
+
+*(Este módulo es opcional y puede estar en estado legacy)*
+
+---
+
+## 5. Building plugin documentation
+
+La documentación está construida con **mdBook** (basado en Markdown).
+
+### Documentación general del plugin:
+Ver [docs/README.md](docs/README.md) para instrucciones completas.
+
+**Requirements:** Rust
+
+### Generando documentación de comandos automáticamente:
+
+El script Python lee los comentarios de documentación en los archivos de comandos
+y genera automáticamente la referencia de comandos in-game:
+
 ```
 python scripts/generate_commands_docs.py
 ```
-Run this in the git root directory every time in-game commands
-are edited in `nodes/` source before re-building documentation site.
 
------------------------------------------------------------
+Ejecuta esto desde la raíz del repositorio cada vez que edites comandos.
+Los comandos están en: `nodes/src/main/kotlin/phonon/nodes/commands/`
 
-## 4. Building ports plugin
-Requirements:
-- Java JDK 16 (current plugin target java version)
+**Requirements:** Python 3
 
-### 1. Build main `nodes` plugin first (follow steps above).
-Make sure there is the nodes output `.jar` at path
+
+
+---
+
+# Arquitectura del Proyecto
+
+## Flujo de datos:
+
 ```
-nodes/build/libs/nodes.jar
+Servidor Minecraft (Paper/Spigot)
+        ↓
+    Plugin Nodes (Kotlin)
+    ├─ Lógica de territorios
+    ├─ Sistema de guerra
+    ├─ Gestión de recursos
+    └─ API interna
+        ↓
+Editor/Visor Web (dynmap)
+    ├─ UI React
+    ├─ WASM Rust (cálculos geométricos)
+    └─ WebSocket (comunicación real-time)
+        ↓
+Plugin Ports (Kotlin)
+    └─ Sistema de warps integrado
 ```
 
-### 2. Build ports plugin `nodes-ports.jar`:
-Go inside `ports/` and run
-```
-./gradlew build -P 1.16
-```
-Built `.jar` will appear in `build/libs/nodes-ports-1.16-*.jar`.
+## Módulos de construcción:
 
+| Módulo | Lenguaje | Versión MC | Propósito |
+|--------|----------|-----------|----------|
+| **nodes** | Kotlin | 1.21 (default), 1.18.2 | Plugin principal |
+| **dynmap** | React + Rust/WASM | N/A | Visor/editor web |
+| **ports** | Kotlin | 1.21 | Sistema de warps |
+| **refinery** | Kotlin | 1.16.5, 1.18.2 | Herramienta auxiliar |
+| **docs** | mdBook | N/A | Documentación |
+| **scripts** | Python | N/A | Automatización |
 
+---
+
+# Desarrollo y Configuración
+
+### Quick Build All (asume que tienes todas las dependencias):
+```
+# 1. Build Nodes plugin
+cd nodes && ./gradlew build && cd ..
+
+# 2. Build dynmap extension
+cd dynmap && npm install && npm run build && cd ..
+
+# 3. Build Ports plugin
+cd ports && ./gradlew build && cd ..
+```
+
+### Development Workflow:
+
+**Para desarrollar el plugin Nodes:**
+- Edita archivos en `nodes/src/main/kotlin/phonon/`
+- Run `./gradlew build` después de cambios
+- Reinicia el servidor para recargar el plugin
+
+**Para desarrollar el visor dynmap:**
+- Edita UI en `dynmap/src/editor/` (React)
+- Edita lógica en `dynmap/src/territory/` (Rust)
+- Run `npm run dev` para dev server
+- Run `npm run wasm` para recompilar Rust tras cambios
+
+**Para documentación:**
+- Edita archivos `.md` en `docs/src/`
+- Genera automáticamente con `python scripts/generate_commands_docs.py`
+
+---
 
 # Issues/Todo
-See [TODO.md](./TODO.md) for current high-level todo list.
+Ver [TODO.md](./TODO.md) para la lista completa de trabajos pendientes y mejoras planeadas.
 
 
 

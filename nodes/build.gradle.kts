@@ -13,10 +13,10 @@ import java.io.InputStreamReader
 version = "0.0.10"
 
 // jvm target
-val JVM = 17 // 1.8 for 8, 11 for 11
+val JVM = 21 // 1.8 for 8, 11 for 11
 
 // target will be set to minecraft version by cli input parameter
-var target = "1.21"
+var target = "1.21.4"
 var kotlinVersion = "2.0.20"
 fun executeCommand(command: String): String {
     val process = Runtime.getRuntime().exec(command)
@@ -71,18 +71,16 @@ dependencies {
     compileOnly(platform("org.jetbrains.kotlin:kotlin-bom"))
 
     // Use the Kotlin JDK 8 standard library.
-    if (!project.hasProperty("no-kotlin")) { // shadow kotlin unless "no-kotlin" flag
-        implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8")
-    } else {
-        compileOnly("org.jetbrains.kotlin:kotlin-stdlib-jdk8")
-    }
+    // ALWAYS include Kotlin runtime in JAR (required for Paper 1.21.4)
+    implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8")
 
     // google json
     implementation("com.google.code.gson:gson:2.8.9")
 
     // protocol lib (nametag packets)
-    compileOnly("com.comphenix.protocol:ProtocolLib:4.5.0")
 
+    // TODO: ProtocolLib version 5.1.0 not found - investigate compatible version for MC 1.21.4
+    // compileOnly("com.comphenix.protocol:ProtocolLib:5.1.0")
     // Use the Kotlin test library.
     testImplementation("org.jetbrains.kotlin:kotlin-test")
 
@@ -100,7 +98,7 @@ dependencies {
 //        else -> implementation("phonon.blockedit:fast-block-edit:1.21-SNAPSHOT") // fallback to latest
 //    }
 
-    compileOnly("io.papermc.paper:paper-api:1.20.2-R0.1-SNAPSHOT")
+    compileOnly("io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT")
 }
 
 application {
@@ -109,7 +107,7 @@ application {
 }
 
 tasks.withType<KotlinCompile> {
-    kotlinOptions.freeCompilerArgs = listOf("-Xallow-result-return-type")
+    kotlinOptions.freeCompilerArgs = listOf()
 }
 
 tasks {
@@ -149,7 +147,8 @@ tasks {
         relocate("com.google", "nodes.shadow.gson")
         if (project.hasProperty("prod")) {
             archiveBaseName.set("${project.name}-${target}-${version}")
-            minimize() // FOR PRODUCTION USE MINIMIZE
+            // minimize() commented out - was removing Kotlin runtime classes
+            // causing NoClassDefFoundError: kotlin/jvm/internal/Intrinsics
         }
         else {
             archiveFileName.set("${project.name}-${target}-${version}-DEV-${executeCommand("git rev-parse --short HEAD")}.jar")

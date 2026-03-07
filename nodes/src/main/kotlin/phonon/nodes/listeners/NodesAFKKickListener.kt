@@ -5,6 +5,7 @@
 
 package phonon.nodes.listeners
 
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
@@ -22,7 +23,9 @@ public class NodesPlayerAFKKickListener: Listener {
     @EventHandler(priority = EventPriority.MONITOR)
 	public fun onPlayerKick(event: PlayerKickEvent) {
 
-        val reason: String = event.getReason()
+        // Paper 1.21.4: reason() returns Component, serialize to plain text for comparison
+        val reasonComponent = event.reason()
+        val reason: String = PlainTextComponentSerializer.plainText().serialize(reasonComponent)
 
         for ( msg in AFK_MESSAGES ) {
             if ( msg == reason ) {

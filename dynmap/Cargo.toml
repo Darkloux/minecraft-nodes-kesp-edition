@@ -13,12 +13,12 @@ default = ["console_error_panic_hook"]
 
 [dependencies]
 cfg-if = "1.0.0"
-wasm-bindgen = "0.2.83" # must match CLI version
+wasm-bindgen = "0.2.92" # must match CLI version - updated for Rust 1.96+
 approx = "0.5.1"
 bitflags = "1.3.2"
 thiserror = "1.0.38"
 num-traits = "0.2.15"
-js-sys = "0.3.60"
+js-sys = "0.3.70"
 fnv = "1.0.7"
 rand = { version = "0.8.5", features = [ "small_rng" ] }
 getrandom = { version = "0.2.8", features = ["js"] } # needed for `rand` crate wasm32 support
@@ -38,7 +38,7 @@ console_error_panic_hook = { version = "0.1.1", optional = true }
 # wee_alloc = { version = "0.4.2", optional = true }
 
 [dev-dependencies]
-wasm-bindgen-test = "0.3.33"
+wasm-bindgen-test = "0.3.42"
 
 [profile.dev]
 opt-level = 0

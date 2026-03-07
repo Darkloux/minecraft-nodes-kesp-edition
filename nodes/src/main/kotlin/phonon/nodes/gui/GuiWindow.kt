@@ -10,6 +10,7 @@
 
 package phonon.nodes.gui
 
+import net.kyori.adventure.text.Component
 import org.bukkit.Bukkit
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryCloseEvent
@@ -25,7 +26,7 @@ public class GuiWindow(val size: Int, val title: String): InventoryHolder {
     public val rows: Int = size / 9
 
     // inventory backend
-    public val _inventory: Inventory = Bukkit.createInventory(this, size, title)
+    public val _inventory: Inventory = Bukkit.createInventory(this, size, Component.text(title))
 
     // map inventory slot index -> GuiElement
     public val elements: Array<GuiElement?> = Array(size, {i -> null})

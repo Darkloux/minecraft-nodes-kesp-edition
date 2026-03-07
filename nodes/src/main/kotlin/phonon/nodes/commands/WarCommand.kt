@@ -30,45 +30,71 @@ import phonon.nodes.war.Truce
 public class WarCommand : CommandExecutor, TabCompleter {
 
     override fun onCommand(sender: CommandSender, cmd: Command, commandLabel: String, args: Array<String>): Boolean {
-        
-        // no args, print help
-        if ( args.size == 0 ) {
-            Nodes.war.printInfo(sender, false)
-            printHelp(sender)
+        try {
+            // Log command entry
+            Nodes.logger?.info("[WarCommand] Executing: /war ${args.joinToString(" ")} | Sender: ${sender.name}")
+            
+            // no args, print help
+            if ( args.size == 0 ) {
+                Nodes.logger?.info("[WarCommand] No arguments, printing war info and help")
+                Nodes.war.printInfo(sender, false)
+                printHelp(sender)
+                return true
+            }
+
+            if ( !(sender is Player) ) {
+                Nodes.logger?.warning("[WarCommand] Non-player sender tried to declare war")
+                return true
+            }
+
+            val player: Player = sender
+            val resident = Nodes.getResident(player)
+            if ( resident == null ) {
+                Nodes.logger?.warning("[WarCommand] Player ${player.name} has no resident data")
+                return true
+            }
+
+            val town = resident.town
+            if ( town == null ) {
+                Nodes.logger?.info("[WarCommand] Player ${player.name} has no town")
+                Message.error(player, "You do not belong to a town")
+                return true
+            }
+
+            val nation = town.nation
+            if ( nation !== null && town !== nation.capital ) {
+                Nodes.logger?.info("[WarCommand] Town ${town.name} is not capital of nation ${nation.name}")
+                Message.error(player, "Only the nation's capital town can declare war")
+                return true
+            }
+
+            if ( resident !== town.leader && !town.officers.contains(resident) ) {
+                Nodes.logger?.info("[WarCommand] Player ${player.name} is not leader/officer of town ${town.name}")
+                Message.error(player, "Only the leader and officers can declare war")
+                return true
+            }
+
+            // parse target
+            Nodes.logger?.info("[WarCommand] Parsing war target: ${args.joinToString(" ")}")
+            parseTownOrNationName(player, args, town, nation)
+
+            Nodes.logger?.info("[WarCommand] Command completed successfully")
             return true
+            
+        } catch (e: Exception) {
+            // Log full error with stack trace
+            Nodes.logger?.severe("[WarCommand] EXCEPTION executing /war ${args.joinToString(" ")} by ${sender.name}")
+            Nodes.logger?.severe("[WarCommand] Error class: ${e.javaClass.name}")
+            Nodes.logger?.severe("[WarCommand] Error message: ${e.message}")
+            Nodes.logger?.severe("[WarCommand] Stack trace:")
+            e.printStackTrace()
+            
+            // Notify sender of error
+            sender.sendMessage("${ChatColor.RED}[Nodes] Internal error executing command: ${e.message}")
+            sender.sendMessage("${ChatColor.RED}[Nodes] Check server logs for details")
+            
+            return false
         }
-
-        if ( !(sender is Player) ) {
-            return true
-        }
-
-        val player: Player = sender
-        val resident = Nodes.getResident(player)
-        if ( resident == null ) {
-            return true
-        }
-
-        val town = resident.town
-        if ( town == null ) {
-            Message.error(player, "You do not belong to a town")
-            return true
-        }
-
-        val nation = town.nation
-        if ( nation !== null && town !== nation.capital ) {
-            Message.error(player, "Only the nation's capital town can declare war")
-            return true
-        }
-
-        if ( resident !== town.leader && !town.officers.contains(resident) ) {
-            Message.error(player, "Only the leader and officers can declare war")
-            return true
-        }
-
-        // parse target
-        parseTownOrNationName(player, args, town, nation)
-
-        return true
     }
 
     override fun onTabComplete(sender: CommandSender, command: Command, alias: String, args: Array<String>): List<String> {

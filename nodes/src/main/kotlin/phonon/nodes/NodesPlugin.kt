@@ -12,6 +12,7 @@ import phonon.nodes.objects.Nametag
 import phonon.nodes.tasks.*
 import phonon.nodes.utils.loadLongFromFile
 import java.io.File
+import java.nio.file.Files
 
 public class NodesPlugin : JavaPlugin() {
     
@@ -41,11 +42,18 @@ public class NodesPlugin : JavaPlugin() {
         // ===================================
         Nodes.reloadConfig()
 
+        // First-run safety: create a minimal world file if it does not exist.
+        // This keeps startup stable and matches an empty world state.
+        if (!Files.exists(Config.pathWorld)) {
+            Config.pathWorld.parent?.let { Files.createDirectories(it) }
+            Files.writeString(Config.pathWorld, "{\"nodes\":{},\"territories\":{}}")
+            logger.warning("world.json not found, created default world file at ${Config.pathWorld}")
+        }
+
         Nodes.war.initialize(Config.flagMaterials)
 
         // try load world
-        val pluginPath = Config.pathPlugin
-        logger.info("Loading world from: ${pluginPath}")
+        logger.info("Loading world from file: ${Config.pathWorld}")
         try {
             if ( Nodes.loadWorld() == true ) { // successful load
                 // print number of resource nodes and territories loaded
@@ -55,7 +63,7 @@ public class NodesPlugin : JavaPlugin() {
                 logger.info("- Towns: ${Nodes.getTownCount()}")
                 logger.info("- Nations: ${Nodes.getNationCount()}")
             } else {
-                logger.severe("Error loading world: Invalid world file at ${pluginPath}/${Config.pathWorld}")
+                logger.severe("Error loading world: world file not found or unreadable at ${Config.pathWorld}")
                 if ( Config.disableWorldWhenLoadFails ) {
                     logger.severe("Disabling world interactions due to world load error")
                     pluginManager.registerEvents(DisabledWorldListener(), this)

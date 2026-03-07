@@ -33,40 +33,98 @@ private val subcommands: List<String> = listOf(
 public class NodesCommand : CommandExecutor, TabCompleter {
 
     override fun onCommand(sender: CommandSender, cmd: Command, commandLabel: String, args: Array<String>): Boolean {
+        try {
+            // Log command entry
+            Nodes.logger?.info("[NodesCommand] Executing: /nodes ${args.joinToString(" ")} | Sender: ${sender.name}")
             
-        // no args, print plugin info
-        if ( args.size == 0 ) {
-            Message.print(sender, "${ChatColor.BOLD}Nodes ${Nodes.version}")
+            // no args, print plugin info
+            if ( args.size == 0 ) {
+                Nodes.logger?.info("[NodesCommand] No arguments, printing plugin info")
+                Message.print(sender, "${ChatColor.BOLD}Nodes ${Nodes.version}")
 
-            // print number of resource nodes and territories loaded
-            Message.print(sender, "World info:")
-            Message.print(sender, "- Resource Nodes${ChatColor.WHITE}: ${Nodes.getResourceNodeCount()}")
-            Message.print(sender, "- Territories${ChatColor.WHITE}: ${Nodes.getTerritoryCount()}")
-            Message.print(sender, "- Residents${ChatColor.WHITE}: ${Nodes.getResidentCount()}")
-            Message.print(sender, "- Towns${ChatColor.WHITE}: ${Nodes.getTownCount()}")
-            Message.print(sender, "- Nations${ChatColor.WHITE}: ${Nodes.getNationCount()}")
+                // print number of resource nodes and territories loaded
+                Message.print(sender, "World info:")
+                Message.print(sender, "- Resource Nodes${ChatColor.WHITE}: ${Nodes.getResourceNodeCount()}")
+                Message.print(sender, "- Territories${ChatColor.WHITE}: ${Nodes.getTerritoryCount()}")
+                Message.print(sender, "- Residents${ChatColor.WHITE}: ${Nodes.getResidentCount()}")
+                Message.print(sender, "- Towns${ChatColor.WHITE}: ${Nodes.getTownCount()}")
+                Message.print(sender, "- Nations${ChatColor.WHITE}: ${Nodes.getNationCount()}")
 
-            Message.print(sender, "Use \"/nodes help\" to see subcommands")
+                Message.print(sender, "Use \"/nodes help\" to see subcommands")
+                
+                Nodes.logger?.info("[NodesCommand] Plugin info displayed successfully")
+                return true
+            }
 
+            // Log subcommand dispatch
+            val subcommand = args[0].lowercase()
+            Nodes.logger?.info("[NodesCommand] Dispatching subcommand: $subcommand")
+
+            // parse subcommand
+            when ( subcommand ) {
+                "help" -> {
+                    Nodes.logger?.info("[NodesCommand] Executing: help")
+                    printHelp(sender)
+                }
+                "resource" -> {
+                    Nodes.logger?.info("[NodesCommand] Executing: resource | Args: ${args.drop(1).joinToString(" ")}")
+                    printResourceNodeInfo(sender, args)
+                }
+                "territory" -> {
+                    Nodes.logger?.info("[NodesCommand] Executing: territory | Args: ${args.drop(1).joinToString(" ")}")
+                    printTerritoryInfo(sender, args)
+                }
+                "town" -> {
+                    Nodes.logger?.info("[NodesCommand] Executing: town | Args: ${args.drop(1).joinToString(" ")}")
+                    printTownInfo(sender, args)
+                }
+                "towns" -> {
+                    Nodes.logger?.info("[NodesCommand] Executing: towns (alias) | Args: ${args.drop(1).joinToString(" ")}")
+                    printTownInfo(sender, args)
+                }
+                "nation" -> {
+                    Nodes.logger?.info("[NodesCommand] Executing: nation | Args: ${args.drop(1).joinToString(" ")}")
+                    printNationInfo(sender, args)
+                }
+                "nations" -> {
+                    Nodes.logger?.info("[NodesCommand] Executing: nations (alias) | Args: ${args.drop(1).joinToString(" ")}")
+                    printNationInfo(sender, args)
+                }
+                "player" -> {
+                    Nodes.logger?.info("[NodesCommand] Executing: player | Args: ${args.drop(1).joinToString(" ")}")
+                    printPlayerInfo(sender, args)
+                }
+                "players" -> {
+                    Nodes.logger?.info("[NodesCommand] Executing: players (alias) | Args: ${args.drop(1).joinToString(" ")}")
+                    printPlayerInfo(sender, args)
+                }
+                "war" -> {
+                    Nodes.logger?.info("[NodesCommand] Executing: war | Args: ${args.drop(1).joinToString(" ")}")
+                    printWarInfo(sender, args)
+                }
+                else -> {
+                    Nodes.logger?.warning("[NodesCommand] Invalid subcommand: $subcommand")
+                    Message.error(sender, "Invalid command, use \"/nodes help\"")
+                }
+            }
+
+            Nodes.logger?.info("[NodesCommand] Command completed successfully")
             return true
+            
+        } catch (e: Exception) {
+            // Log full error with stack trace
+            Nodes.logger?.severe("[NodesCommand] EXCEPTION executing /nodes ${args.joinToString(" ")} by ${sender.name}")
+            Nodes.logger?.severe("[NodesCommand] Error class: ${e.javaClass.name}")
+            Nodes.logger?.severe("[NodesCommand] Error message: ${e.message}")
+            Nodes.logger?.severe("[NodesCommand] Stack trace:")
+            e.printStackTrace()
+            
+            // Notify sender of error
+            sender.sendMessage("${ChatColor.RED}[Nodes] Internal error executing command: ${e.message}")
+            sender.sendMessage("${ChatColor.RED}[Nodes] Check server logs for details")
+            
+            return false
         }
-
-        // parse subcommand
-        when ( args[0].lowercase() ) {
-            "help" -> printHelp(sender)
-            "resource" -> printResourceNodeInfo(sender, args)
-            "territory" -> printTerritoryInfo(sender, args)
-            "town" -> printTownInfo(sender, args)
-            "towns" -> printTownInfo(sender, args)
-            "nation" -> printNationInfo(sender, args)
-            "nations" -> printNationInfo(sender, args)
-            "player" -> printPlayerInfo(sender, args)
-            "players" -> printPlayerInfo(sender, args)
-            "war" -> printWarInfo(sender, args)
-            else -> { Message.error(sender, "Invalid command, use \"/nodes help\"") }
-        }
-
-        return true
     }
 
     override fun onTabComplete(sender: CommandSender, command: Command, alias: String, args: Array<String>): List<String> {
