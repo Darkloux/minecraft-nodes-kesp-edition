@@ -10,7 +10,7 @@ import java.io.BufferedReader
 import java.io.InputStreamReader
 
 // disable default versioning
-version = "0.0.10"
+version = "0.0.13"
 
 // jvm target
 val JVM = 21 // 1.8 for 8, 11 for 11
