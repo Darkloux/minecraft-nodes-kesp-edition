@@ -186,7 +186,7 @@ export const NodesPane = (props) => {
     }), [props.nodesNameList, props.selectedNodeIndex, selectedNodeIcon]);
 
     // nodes editor header text
-    const nodesEditorHeaderText = renderNodeEditor ? "v Resource Node Properties:" : "^ Resource Node Properties:";
+    const nodesEditorHeaderText = renderNodeEditor ? "v Propiedades del recurso:" : "^ Propiedades del recurso:";
 
     // icon selection, memoize when selected icon not changed
     // -> large number of image draws VERY slow
@@ -227,7 +227,7 @@ export const NodesPane = (props) => {
     return (
         <>
         <div id="nodes-editor-nodes-header">
-            <div className="nodes-editor-nodes-header-text">Node Library:</div>
+            <div className="nodes-editor-nodes-header-text">Biblioteca de recursos:</div>
             <div className="nodes-editor-nodes-header-buttons">
                 <UI.Button
                     className="nodes-editor-nodes-header-btn"
@@ -260,8 +260,8 @@ export const NodesPane = (props) => {
         
 
         <div className="nodes-editor-help">
-            <div>Help/Controls:</div>
-            <div>- [Ctrl + Right click]: Add/remove node from territory on map</div>
+            <div>Ayuda/Controles:</div>
+            <div>- [Ctrl + Click derecho]: Agregar/quitar recurso del territorio en el mapa</div>
         </div>
 
         </>

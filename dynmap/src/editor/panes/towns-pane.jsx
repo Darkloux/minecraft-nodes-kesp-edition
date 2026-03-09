@@ -166,7 +166,7 @@ const TownPlayersList = ({
                     className="nodes-editor-town-player-item-rank"
                     src={IconPlayerLeader}
                     draggable={false}
-                    title={"Leader"}
+                    title={"Lider"}
                 />
             }
             else if ( p.rank === RESIDENT_RANK_OFFICER ) {
@@ -174,7 +174,7 @@ const TownPlayersList = ({
                     className="nodes-editor-town-player-item-rank"
                     src={IconPlayerOfficer}
                     draggable={false}
-                    title={"Officer"}
+                    title={"Oficial"}
                 />
             }
             elements.push(
@@ -275,8 +275,8 @@ export const TownsPane = ({
     , [towns, selectedTown, selectedTown?.nation, selectedTown?.color]);
 
     // selected town info
-    const selectedTownTerritories = selectedTown ? `(${selectedTown.territories.length} Territories)` : "";
-    const selectedTownPlayersCount = `Players: ${selectedTown ? selectedTown.residents.length : ""}`;
+    const selectedTownTerritories = selectedTown ? `(${selectedTown.territories.length} Territorios)` : "";
+    const selectedTownPlayersCount = `Jugadores: ${selectedTown ? selectedTown.residents.length : ""}`;
     const selectedTownColor = selectedTown ? selectedTown.color : [0, 0, 0];
     const selectedTownColorTown = selectedTown ? selectedTown.colorTown : [0, 0, 0];
     const selectedTownColorNation = selectedTown ? selectedTown.colorNation : [0, 0, 0];
@@ -293,37 +293,37 @@ export const TownsPane = ({
     return (
         <>
         <div className="nodes-editor-list-header">
-            <div className="nodes-editor-list-header-text">Towns:</div>
+            <div className="nodes-editor-list-header-text">Pueblos:</div>
             <div className="nodes-editor-list-header-buttons">
                 <UI.Button
                     className="nodes-editor-nodes-header-btn"
                     onClick={() => setTownSortKey(TownSortKey.ALPHABETICAL)}
                     icon={IconSortByAlphabetical}
-                    tooltip={"Sort alphabetical"}
+                    tooltip={"Orden alfabetico"}
                 />
                 <UI.Button
                     className="nodes-editor-nodes-header-btn"
                     onClick={() => setTownSortKey(TownSortKey.PLAYERS)}
                     icon={IconSortByPlayers}
-                    tooltip={"Sort by player count"}
+                    tooltip={"Orden por cantidad de jugadores"}
                 />
                 <UI.Button
                     className="nodes-editor-nodes-header-btn"
                     onClick={() => setTownSortKey(TownSortKey.TERRITORIES)}
                     icon={IconSortByTerritories}
-                    tooltip={"Sort by territory count"}
+                    tooltip={"Orden por cantidad de territorios"}
                 />
                 <UI.Button
                     className="nodes-editor-nodes-header-btn"
                     onClick={() => createTown()}
                     icon={IconPlus}
-                    tooltip={"Create new town"}
+                    tooltip={"Crear pueblo"}
                 />
                 <UI.Button
                     className="nodes-editor-nodes-header-btn"
                     onClick={saveTowns}
                     icon={IconSave}
-                    tooltip={"Download towns.json"}
+                    tooltip={"Descargar towns.json"}
                 />
             </div>
         </div>
@@ -332,7 +332,7 @@ export const TownsPane = ({
 
         {/* Town name edit */}
         <div className="nodes-editor-setting-field">
-            <div>Town:</div>
+            <div>Pueblo:</div>
             <UI.InputEdit
                 className={"nodes-editor-setting-input"}
                 value={selectedTown ? selectedTown.name : ""}
@@ -349,7 +349,7 @@ export const TownsPane = ({
 
         {/* Nation name edit: for now, this will edit ALL nation naes */}
         <div className="nodes-editor-setting-field">
-            <div>Nation:</div>
+            <div>Nacion:</div>
             <UI.InputEdit
                 className={"nodes-editor-setting-input"}
                 value={selectedTown?.nation ? selectedTown.nation : ""}
@@ -366,7 +366,7 @@ export const TownsPane = ({
 
         {/* Town home territory id edit */}
         <div className="nodes-editor-setting-field">
-            <div>Home Terr ID:</div>
+            <div>ID de territorio base:</div>
             <UI.InputEdit
                 className={"nodes-editor-setting-input"}
                 value={selectedTown ? selectedTown.home : ""}
@@ -375,7 +375,7 @@ export const TownsPane = ({
         </div>
 
         {/* Town territory operations */}
-        <div className="nodes-editor-towns-header">{`Territory operations ${selectedTownTerritories}`}</div>
+        <div className="nodes-editor-towns-header">{`Operaciones de territorio ${selectedTownTerritories}`}</div>
         
         <div id="nodes-editor-terr-toolbar">
             <div id="nodes-editor-terr-toolbar-g1">
@@ -383,25 +383,25 @@ export const TownsPane = ({
                     className="nodes-editor-terr-tool-btn"
                     onClick={setSelectedTownHomeToSelectedTerritory}
                     icon={IconSetTownHome}
-                    tooltip={"Set town home to selected territory"}
+                    tooltip={"Definir territorio seleccionado como base"}
                 />
                 <UI.Button
                     className="nodes-editor-terr-tool-btn"
                     onClick={addSelectedTownSelectedTerritoriesAsCaptured}
                     icon={IconTerritoryCapture}
-                    tooltip={"Capture selected for town"}
+                    tooltip={"Capturar seleccionados para el pueblo"}
                 />
                 <UI.Button
                     className="nodes-editor-terr-tool-btn"
                     onClick={addSelectedTownSelectedTerritories}
                     icon={IconPlus}
-                    tooltip={"Add selected to town"}
+                    tooltip={"Agregar seleccionados al pueblo"}
                 />
                 <UI.Button
                     className="nodes-editor-terr-tool-btn"
                     onClick={removeSelectedTownSelectedTerritories}
                     icon={IconDelete}
-                    tooltip={"Remove selected from town"}
+                    tooltip={"Quitar seleccionados del pueblo"}
                 />
             </div>
             <div id="nodes-editor-terr-toolbar-g2">
@@ -409,13 +409,13 @@ export const TownsPane = ({
                     className="nodes-editor-terr-tool-btn"
                     onClick={removeSelectedTerritoriesCaptured}
                     icon={IconRemoveCapture}
-                    tooltip={"Uncapture selected from all towns"}
+                    tooltip={"Quitar captura seleccionada de todos los pueblos"}
                 />
                 <UI.Button
                     className="nodes-editor-terr-tool-btn"
                     onClick={removeSelectedTerritoriesOwned}
                     icon={IconDeleteAll}
-                    tooltip={"Remove selected from all towns"}
+                    tooltip={"Quitar seleccionados de todos los pueblos"}
                 />
             </div>
         </div>
@@ -428,7 +428,7 @@ export const TownsPane = ({
                 className="nodes-editor-terr-tool-btn"
                 onClick={handleAddPlayerToTown}
                 icon={IconPlus}
-                tooltip={"Add player to town"}
+                tooltip={"Agregar jugador al pueblo"}
             />
             <UI.InputEdit
                 className="nodes-editor-terr-add-node-input"

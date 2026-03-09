@@ -93,9 +93,9 @@ export const TerritoryPane = (props) => {
     // territory info
     const selectedTerritoryName = selectedTerritory !== undefined ? selectedTerritory.name : "";
     const selectedTerritoryId = `ID: ${selectedTerritory !== undefined ? selectedTerritory.id : ""}`;
-    const selectedTerritoryCore = `Core: ${selectedTerritory !== undefined && selectedTerritory.coreChunk ? `${selectedTerritory.coreChunk.x},${selectedTerritory.coreChunk.y}` : ""}`
+    const selectedTerritoryCore = `Nucleo: ${selectedTerritory !== undefined && selectedTerritory.coreChunk ? `${selectedTerritory.coreChunk.x},${selectedTerritory.coreChunk.y}` : ""}`
     const selectedTerritorySize = `Chunks: ${selectedTerritory !== undefined ? selectedTerritory.size : ""}`;
-    const selectedTerritoryCost = `Cost: ${selectedTerritory !== undefined ? selectedTerritory.cost : ""}`;
+    const selectedTerritoryCost = `Costo: ${selectedTerritory !== undefined ? selectedTerritory.cost : ""}`;
     const selectedTerritoryNodes = selectedTerritory !== undefined ? selectedTerritory.nodes : undefined;
     const selectedTerritoryNodesCount = selectedTerritoryNodes !== undefined ? selectedTerritoryNodes.length : 0;
 
@@ -110,7 +110,7 @@ export const TerritoryPane = (props) => {
 
     return (
         <>
-        <div id="nodes-editor-terr-header">Territories:</div>
+        <div id="nodes-editor-terr-header">Territorios:</div>
 
         <div id="nodes-editor-terr-chunk">
             <div id="nodes-editor-terr-chunk-label">Chunk:</div>
@@ -124,13 +124,13 @@ export const TerritoryPane = (props) => {
                     className="nodes-editor-terr-tool-btn"
                     onClick={props.createTerritory}
                     icon={IconPlus}
-                    tooltip={"Create territory"}
+                    tooltip={"Crear territorio"}
                 />
                 <UI.Button
                     className="nodes-editor-terr-tool-btn"
                     onClick={() => props.deleteTerritory(Nodes.selectedTerritories.keys())}
                     icon={IconDelete}
-                    tooltip={"Delete territory"}
+                    tooltip={"Eliminar territorio"}
                 />
             </div>
             <div id="nodes-editor-terr-toolbar-g2">
@@ -138,23 +138,23 @@ export const TerritoryPane = (props) => {
                     className="nodes-editor-terr-tool-btn"
                     onClick={props.togglePainting}
                     icon={IconPaint}
-                    tooltip={"Paint territory chunks"}
+                    tooltip={"Pintar chunks del territorio"}
                 />
                 <UI.Button
                     className="nodes-editor-terr-tool-btn"
                     onClick={Nodes.mergeSelectedTerritories}
                     icon={IconMerge}
-                    tooltip={"Merge territories"}
+                    tooltip={"Fusionar territorios"}
                 />
             </div>
         </div>
         <div id="nodes-editor-brush-size">
-            {`Brush Radius: ${props.paintRadius.toFixed(2)}`}
+            {`Radio del pincel: ${props.paintRadius.toFixed(2)}`}
         </div>
 
-        <div id="nodes-editor-terr-selected-header">Selected Territory:</div>
+        <div id="nodes-editor-terr-selected-header">Territorio seleccionado:</div>
         <div id="nodes-editor-terr-selected-name">
-            <div>Name:</div>
+            <div>Nombre:</div>
             <UI.InputEdit
                 id="nodes-editor-terr-selected-name-edit"
                 value={selectedTerritoryName}
@@ -165,14 +165,14 @@ export const TerritoryPane = (props) => {
         <div>{selectedTerritoryCore}</div>
         <div>{selectedTerritorySize}</div>
         <div>{selectedTerritoryCost}</div>
-        <div>Nodes:</div>
+        <div>Recursos:</div>
         {territoryNodesList}
         <div id="nodes-editor-terr-add-node">
             <UI.Button
                 className="nodes-editor-terr-tool-btn"
                 onClick={handleAddNodeToTerritory}
                 icon={IconPlus}
-                tooltip={"Add resource node"}
+                tooltip={"Agregar recurso"}
             />
             <UI.InputEdit
                 className="nodes-editor-terr-add-node-input"
@@ -184,13 +184,13 @@ export const TerritoryPane = (props) => {
         </div>
         
         <div className="nodes-editor-help">
-            <div>Help/Controls:</div>
-            <div>- [Right click]: Select territories (when paint mode is off)</div>
-            <div>- [Space bar]: Turn on/off paint mode</div>
-            <div>- [Right mouse drag]: Paint chunks</div>
-            <div>- [Ctrl + right mouse drag]: Erase chunks</div>
-            <div>- [Shift + mouse drag]: Change brush size</div>
-            <div>- [A]: While painting will create a new territory</div>
+            <div>Ayuda/Controles:</div>
+            <div>- [Click derecho]: Seleccionar territorios (con modo pintura apagado)</div>
+            <div>- [Barra espaciadora]: Activar/desactivar modo pintura</div>
+            <div>- [Arrastrar con click derecho]: Pintar chunks</div>
+            <div>- [Ctrl + arrastrar con click derecho]: Borrar chunks</div>
+            <div>- [Shift + arrastrar mouse]: Cambiar tamano del pincel</div>
+            <div>- [A]: Mientras pintas, crear un territorio nuevo</div>
         </div>
         </>
     );
