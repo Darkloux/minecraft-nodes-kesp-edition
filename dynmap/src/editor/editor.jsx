@@ -152,17 +152,17 @@ export const Editor = (props) => {
             <input ref={fileUploader} id="nodes-file-uploader" type="file" name="file" onChange={(e) => {handleFile(e)}}/>
             
             <div id="nodes-header">
-                <div id="nodes-header-text">Helizia Nodes</div>
+                <div id="nodes-header-text">nodes!!! :DDD</div>
                 <div id="nodes-header-btns">
                     { props.uploadEnabled ?
                     <>
-                    <EditorHeaderButton hint={"Mezclar"} icon={IconMerge} onMouseDown={() => {loadFile(true)}}/>
-                    <EditorHeaderButton hint={"Cargar"} icon={IconLoad} onMouseDown={() => {loadFile(false)}}/>
+                    <EditorHeaderButton hint={"Merge"} icon={IconMerge} onMouseDown={() => {loadFile(true)}}/>
+                    <EditorHeaderButton hint={"Load"} icon={IconLoad} onMouseDown={() => {loadFile(false)}}/>
                     </>
                     : (null)
                     }
                     { props.editorEnabled ?
-                    <EditorHeaderButton hint={"Guardar"} icon={IconSave} onMouseDown={props.save}/>
+                    <EditorHeaderButton hint={"Save"} icon={IconSave} onMouseDown={props.save}/>
                      : (null)
                     }
                 </div>

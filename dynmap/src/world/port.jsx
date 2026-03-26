@@ -79,8 +79,8 @@ export const PortTooltip = (props) => {
             id="port-tooltip"
             style={style}
         >
-            <div><b>Puerto:</b> {port.name}</div>
-            <div><b>Grupos:</b> {port.groupsString}</div>
+            <div><b>Port:</b> {port.name}</div>
+            <div><b>Groups:</b> {port.groupsString}</div>
             <div><b>x:</b> {port.x}</div>
             <div><b>z:</b> {port.z}</div>
         </div>

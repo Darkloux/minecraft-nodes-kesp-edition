@@ -127,26 +127,26 @@ export const GenerationPane = (props) => {
 
     return (
         <>
-            <div className="nodes-editor-panel-title">Generacion aleatoria:</div>
+            <div className="nodes-editor-panel-title">Random Generation:</div>
 
-            <div className="nodes-editor-section-header">Subdividir territorio:</div>
+            <div className="nodes-editor-section-header">Subdivide Territory:</div>
             <div className="nodes-editor-generation-buttons">
                 <UI.Button
                     className="nodes-editor-generation-text-button"
                     onClick={handleBtnSubdivide}
                 >
-                    Subdividir
+                    Subdivide
                 </UI.Button>
                 <UI.Button
                     className="nodes-editor-generation-text-button"
                     onClick={Nodes.mergeSelectedTerritories}
                 >
-                    Fusionar seleccionados
+                    Merge Selected
                 </UI.Button>
             </div>
 
             <div className="nodes-editor-setting-field">
-                <div>Radio promedio:</div>
+                <div>Average radius:</div>
                 <UI.InputEdit
                     className={"nodes-editor-setting-input"}
                     value={Nodes.generatorAverageRadius}
@@ -154,7 +154,7 @@ export const GenerationPane = (props) => {
                 />
             </div>
             <div className="nodes-editor-setting-field">
-                <div>Escala X:</div>
+                <div>Scale X:</div>
                 <UI.InputEdit
                     className={"nodes-editor-setting-input"}
                     value={Nodes.generatorScaleX}
@@ -162,7 +162,7 @@ export const GenerationPane = (props) => {
                 />
             </div>
             <div className="nodes-editor-setting-field">
-                <div>Escala Y:</div>
+                <div>Scale Y:</div>
                 <UI.InputEdit
                     className={"nodes-editor-setting-input"}
                     value={Nodes.generatorScaleY}
@@ -170,7 +170,7 @@ export const GenerationPane = (props) => {
                 />
             </div>
             <div className="nodes-editor-setting-field">
-                <div>Semilla aleatoria:</div>
+                <div>Random seed:</div>
                 <UI.InputEdit
                     className={"nodes-editor-setting-input"}
                     value={Nodes.generatorRandomSeed}
@@ -178,7 +178,7 @@ export const GenerationPane = (props) => {
                 />
             </div>
             <div className="nodes-editor-setting-field">
-                <div>Iteraciones para suavizar centros:</div>
+                <div>Iterations smooth centers:</div>
                 <UI.InputEdit
                     className={"nodes-editor-setting-input"}
                     value={Nodes.generatorIterationsSmoothCenters}
@@ -186,7 +186,7 @@ export const GenerationPane = (props) => {
                 />
             </div>
             <div className="nodes-editor-setting-field">
-                <div>Iteraciones para suavizar bordes:</div>
+                <div>Iterations smooth corners:</div>
                 <UI.InputEdit
                     className={"nodes-editor-setting-input"}
                     value={Nodes.generatorIterationsSmoothCorners}
@@ -194,7 +194,7 @@ export const GenerationPane = (props) => {
                 />
             </div>
             <div className="nodes-editor-setting-field">
-                <div>Eliminar mas pequenos que:</div>
+                <div>Delete smaller than:</div>
                 <UI.InputEdit
                     className={"nodes-editor-setting-input"}
                     value={Nodes.generatorDeleteSmallerThan}
@@ -202,7 +202,7 @@ export const GenerationPane = (props) => {
                 />
             </div>
             <div className="nodes-editor-setting-field">
-                <div>Fusionar mas pequenos que:</div>
+                <div>Merge smaller than:</div>
                 <UI.InputEdit
                     className={"nodes-editor-setting-input"}
                     value={Nodes.generatorMergeSmallerThan}
@@ -213,43 +213,43 @@ export const GenerationPane = (props) => {
                 <UI.Checkbox
                     checked={Nodes.generatorCopyName}
                     onChange={val => Nodes.setSetting("generatorCopyName", val, false, false, true)}
-                    label={"Copiar nombre a territorios nuevos"}
+                    label={"Copy name to new territories"}
                 />
             </div>
 
         
-            <div className="nodes-editor-section-header">Distribuir recursos:</div>
+            <div className="nodes-editor-section-header">Distribute Resources:</div>
             <div className="nodes-editor-generation-buttons">
                 <UI.Button
                     className="nodes-editor-generation-text-button"
                     onClick={handleBtnResourceDistribute}
                 >
-                    Distribuir
+                    Distribute
                 </UI.Button>
                 <UI.Button
                     className="nodes-editor-generation-text-button"
                     onClick={handleBtnResourceRemove}
                 >
-                    Quitar todo
+                    Remove all
                 </UI.Button>
             </div>
             <div className="nodes-editor-setting-field">
-                <div>Semilla aleatoria:</div>
+                <div>Random seed:</div>
                 <UI.InputEdit
                     className={"nodes-editor-setting-input"}
                     value={Nodes.resourceDistributeRandomSeed}
                     onChange={val => Nodes.setSetting("resourceDistributeRandomSeed", val, false, false, true)}
                 />
             </div>
-            <div className="nodes-editor-section-header">Configuracion de distribucion de recursos:</div>
+            <div className="nodes-editor-section-header">Resource distribution settings:</div>
             <div id="nodes-resource-distribute-ace-editor-container">
                 {codeEditor}
             </div>
 
             <div className="nodes-editor-help">
-                <div>Ayuda de generacion aleatoria:</div>
-                <div>- El radio promedio se mide en chunks</div>
-                <div>- Formato de probabilidad de recurso: "recurso": probabilidad, por ejemplo.</div>
+                <div>Random generation help:</div>
+                <div>- Average radius is in chunks</div>
+                <div>- Resource probability format: "resource": probability, e.g.</div>
                 <div>- "diamond": 1,</div>
                 <div>- "gold": 2</div>
             </div>

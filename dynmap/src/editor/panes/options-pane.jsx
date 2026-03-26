@@ -131,9 +131,9 @@ export const OptionsPane = (props) => {
         <>
             <input ref={fileUploader} id="nodes-editor-options-image-upload" type="file" name="file" onChange={(e) => {uploadImage(e)}}/>
 
-            <div className="nodes-editor-panel-title">Opciones:</div>
+            <div className="nodes-editor-panel-title">Options:</div>
 
-            <div className="nodes-editor-section-header">Costos globales de territorios:</div>
+            <div className="nodes-editor-section-header">Global Territory Costs:</div>
             <div className="nodes-editor-setting-field">
                 <div>Base:</div>
                 <UI.InputEdit
@@ -143,7 +143,7 @@ export const OptionsPane = (props) => {
                 />
             </div>
             <div className="nodes-editor-setting-field">
-                <div>Escala:</div>
+                <div>Scale:</div>
                 <UI.InputEdit
                     className={"nodes-editor-setting-input"}
                     value={props.territoryCost.scale}
@@ -151,12 +151,12 @@ export const OptionsPane = (props) => {
                 />
             </div>
 
-            <div className="nodes-editor-section-header">Propiedades por defecto de recursos:</div>
+            <div className="nodes-editor-section-header">Default resource properties:</div>
             <div id="nodes-ace-editor-default-resource-container">
                 {codeEditor}
             </div>
 
-            <div className="nodes-editor-section-header">Imagen de fondo:</div>
+            <div className="nodes-editor-section-header">Background Image:</div>
             <div className="nodes-editor-setting-field">
                 <div>URL:</div>
                 <UI.InputEdit
@@ -168,11 +168,11 @@ export const OptionsPane = (props) => {
                     id="nodes-editor-options-upload-img-btn"
                     onClick={handleUploadImage}
                 >
-                    Subir
+                    Upload
                 </UI.Button>
             </div>
             <div className="nodes-editor-setting-field">
-                <div>Origen X:</div>
+                <div>Origin X:</div>
                 <UI.InputEdit
                     className={"nodes-editor-setting-input"}
                     value={Nodes.backgroundImageOriginX}
@@ -180,7 +180,7 @@ export const OptionsPane = (props) => {
                 />
             </div>
             <div className="nodes-editor-setting-field">
-                <div>Origen Y:</div>
+                <div>Origin Y:</div>
                 <UI.InputEdit
                     className={"nodes-editor-setting-input"}
                     value={Nodes.backgroundImageOriginY}
@@ -188,7 +188,7 @@ export const OptionsPane = (props) => {
                 />
             </div>
             <div className="nodes-editor-setting-field">
-                <div>Ancho:</div>
+                <div>Width:</div>
                 <UI.InputEdit
                     className={"nodes-editor-setting-input"}
                     value={Nodes.backgroundImageWidth}
@@ -196,7 +196,7 @@ export const OptionsPane = (props) => {
                 />
             </div>
             <div className="nodes-editor-setting-field">
-                <div>Alto:</div>
+                <div>Height:</div>
                 <UI.InputEdit
                     className={"nodes-editor-setting-input"}
                     value={Nodes.backgroundImageHeight}
@@ -205,9 +205,9 @@ export const OptionsPane = (props) => {
             </div>
 
             <div className="nodes-editor-help">
-                <div>Ayuda de imagen de fondo:</div>
-                <div>- Escribe la URL de la imagen y presiona [Enter]</div>
-                <div>- O sube un archivo</div>
+                <div>Background Image Help:</div>
+                <div>- Type image url in text box and press [Enter]</div>
+                <div>- Or upload file</div>
             </div>
         </>
     )

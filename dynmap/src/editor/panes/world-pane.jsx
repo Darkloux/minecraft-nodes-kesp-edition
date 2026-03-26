@@ -95,7 +95,7 @@ const TownPlayersList = (props) => {
                     className="nodes-editor-town-player-item-rank"
                     src={IconPlayerLeader}
                     draggable={false}
-                    title={"Lider"}
+                    title={"Leader"}
                 />
             }
             else if ( p.rank === RESIDENT_RANK_OFFICER ) {
@@ -103,7 +103,7 @@ const TownPlayersList = (props) => {
                     className="nodes-editor-town-player-item-rank"
                     src={IconPlayerOfficer}
                     draggable={false}
-                    title={"Oficial"}
+                    title={"Officer"}
                 />
             }
             elements.push(
@@ -208,10 +208,10 @@ const ResourceTooltip = (props) => {
                 </div>
             </div>
             <div className="nodes-editor-resource-tooltip-property">
-                Ingresos:
+                Income:
                 {
                     incomeList.length === 0 ?
-                    <div className="nodes-editor-resource-tooltip-property-none">Ninguno</div>
+                    <div className="nodes-editor-resource-tooltip-property-none">None</div>
                     : (null)
                 }
             </div>
@@ -224,10 +224,10 @@ const ResourceTooltip = (props) => {
             }
 
             <div className="nodes-editor-resource-tooltip-property">
-                Minerales:
+                Ore:
                 {
                     oreList.length === 0 ?
-                    <div className="nodes-editor-resource-tooltip-property-none">Ninguno</div>
+                    <div className="nodes-editor-resource-tooltip-property-none">None</div>
                     : (null)
                 }
             </div>
@@ -240,10 +240,10 @@ const ResourceTooltip = (props) => {
             }
 
             <div className="nodes-editor-resource-tooltip-property">
-                Cultivos:
+                Crops:
                 {
                     cropsList.length === 0 ?
-                    <div className="nodes-editor-resource-tooltip-property-none">Ninguno</div>
+                    <div className="nodes-editor-resource-tooltip-property-none">None</div>
                     : (null)
                 }
             </div>
@@ -256,10 +256,10 @@ const ResourceTooltip = (props) => {
             }
 
             <div className="nodes-editor-resource-tooltip-property">
-                Animales:
+                Animals:
                 {
                     animalsList.length === 0 ?
-                    <div className="nodes-editor-resource-tooltip-property-none">Ninguno</div>
+                    <div className="nodes-editor-resource-tooltip-property-none">None</div>
                     : (null)
                 }
             </div>
@@ -295,10 +295,10 @@ export const WorldPane = (props) => {
 
     // town info
     const town = props.selectedTown;
-    const selectedTownName = `Pueblo: ${town ? town.name : ""}`;
-    const selectedTownNation = `Nacion: ${town !== undefined && town.nation !== undefined ? town.nation : ""}`;
-    const selectedTownTerritories = `Territorios: ${town ? town.territories.length : ""}`;
-    const selectedTownPlayersCount = `Jugadores: ${town ? town.residents.length : ""}`;
+    const selectedTownName = `Town: ${town ? town.name : ""}`;
+    const selectedTownNation = `Nation: ${town !== undefined && town.nation !== undefined ? town.nation : ""}`;
+    const selectedTownTerritories = `Territories: ${town ? town.territories.length : ""}`;
+    const selectedTownPlayersCount = `Players: ${town ? town.residents.length : ""}`;
 
     // nodes selection list
     const selectedTownPlayersList = useMemo(() =>
@@ -309,11 +309,11 @@ export const WorldPane = (props) => {
 
     // selected territory info
     const selectedTerritory = props.selectedTerritory;
-    const selectedTerritoryName = `Nombre: ${selectedTerritory !== undefined ? selectedTerritory.name : ""}`;
+    const selectedTerritoryName = `Name: ${selectedTerritory !== undefined ? selectedTerritory.name : ""}`;
     const selectedTerritoryId = `ID: ${selectedTerritory ? selectedTerritory.id : ""}`;
-    const selectedTerritoryCore = `Nucleo: ${selectedTerritory && selectedTerritory.coreChunk ? `${selectedTerritory.coreChunk.x},${selectedTerritory.coreChunk.y}` : ""}`
+    const selectedTerritoryCore = `Core: ${selectedTerritory && selectedTerritory.coreChunk ? `${selectedTerritory.coreChunk.x},${selectedTerritory.coreChunk.y}` : ""}`
     const selectedTerritorySize = `Chunks: ${selectedTerritory ? selectedTerritory.size : ""}`;
-    const selectedTerritoryCost = `Costo: ${selectedTerritory !== undefined ? selectedTerritory.cost : ""}`;
+    const selectedTerritoryCost = `Cost: ${selectedTerritory !== undefined ? selectedTerritory.cost : ""}`;
     const selectedTerritoryNodes = selectedTerritory !== undefined ? selectedTerritory.nodes : undefined;
     const selectedTerritoryNodesCount = selectedTerritoryNodes !== undefined ? selectedTerritoryNodes.length : 0;
     
@@ -328,86 +328,86 @@ export const WorldPane = (props) => {
     
     return (
         <>
-        <div id="nodes-editor-options-header">Opciones del mapa:</div>
+        <div id="nodes-editor-options-header">Map Options:</div>
         <div id="nodes-editor-options">
             <UI.Button
                 className="nodes-editor-option-btn"
                 onClick={() => props.setRenderTerritoryIcons(!props.renderTerritoryIcons)}
                 icon={IconOptionIcons}
                 pressed={props.renderTerritoryIcons}
-                tooltip={"Mostrar iconos de recursos"}
+                tooltip={"Show resource icons"}
             />
             <UI.Button
                 className="nodes-editor-option-btn"
                 onClick={() => props.setRenderTerritoryId(!props.renderTerritoryId)}
                 icon={IconOptionId}
                 pressed={props.renderTerritoryId}
-                tooltip={"Mostrar ID de territorios"}
+                tooltip={"Show territory ids"}
             />
             <UI.Button
                 className="nodes-editor-option-btn"
                 onClick={() => props.setRenderTerritoryCost(!props.renderTerritoryCost)}
                 icon={IconOptionCost}
                 pressed={props.renderTerritoryCost}
-                tooltip={"Mostrar costo de territorios"}
+                tooltip={"Show territory cost"}
             />
             <UI.Button
                 className="nodes-editor-option-btn"
                 onClick={() => props.setRenderTerritoryOpaque(!props.renderTerritoryOpaque)}
                 icon={IconOptionOpaque}
                 pressed={props.renderTerritoryOpaque}
-                tooltip={"Colores solidos de nacion"}
+                tooltip={"Solid nation colors"}
             />
             <UI.Button
                 className="nodes-editor-option-btn"
                 onClick={() => props.setRenderTerritoryNoBorders(!props.renderTerritoryNoBorders)}
                 icon={IconOptionNoBorder}
                 pressed={props.renderTerritoryNoBorders}
-                tooltip={"Sin bordes"}
+                tooltip={"No borders"}
             />
             <UI.Button
                 className="nodes-editor-option-btn"
                 onClick={() => props.setRenderTownNames(props.renderTownNames === RENDER_TOWN_NAMETAG_TOWN ? RENDER_TOWN_NAMETAG_NONE : RENDER_TOWN_NAMETAG_TOWN)}
                 icon={IconOptionTownName}
                 pressed={props.renderTownNames === RENDER_TOWN_NAMETAG_TOWN}
-                tooltip={"Nombres de pueblos"}
+                tooltip={"Town names"}
             />
             <UI.Button
                 className="nodes-editor-option-btn"
                 onClick={() => props.setRenderTownNames(props.renderTownNames === RENDER_TOWN_NAMETAG_NATION ? RENDER_TOWN_NAMETAG_NONE : RENDER_TOWN_NAMETAG_NATION)}
                 icon={IconOptionNationName}
                 pressed={props.renderTownNames === RENDER_TOWN_NAMETAG_NATION}
-                tooltip={"Nombres de naciones"}
+                tooltip={"Nation names"}
             />
             <UI.Button
                 className="nodes-editor-option-btn"
                 onClick={() => props.setRenderTerritoryCapitals(!props.renderTerritoryCapitals)}
                 icon={IconOptionCapitals}
                 pressed={props.renderTerritoryCapitals}
-                tooltip={"Capitales de pueblos"}
+                tooltip={"Town Capitals"}
             />
         </div>
 
         <div className="nodes-editor-list-header">
-            <div className="nodes-editor-list-header-text">Pueblos:</div>
+            <div className="nodes-editor-list-header-text">Towns:</div>
             <div className="nodes-editor-list-header-buttons">
                 <UI.Button
                     className="nodes-editor-nodes-header-btn"
                     onClick={() => props.setTownSortKey(TownSortKey.ALPHABETICAL)}
                     icon={IconSortByAlphabetical}
-                    tooltip={"Orden alfabetico"}
+                    tooltip={"Sort alphabetical"}
                 />
                 <UI.Button
                     className="nodes-editor-nodes-header-btn"
                     onClick={() => props.setTownSortKey(TownSortKey.PLAYERS)}
                     icon={IconSortByPlayers}
-                    tooltip={"Orden por cantidad de jugadores"}
+                    tooltip={"Sort by player count"}
                 />
                 <UI.Button
                     className="nodes-editor-nodes-header-btn"
                     onClick={() => props.setTownSortKey(TownSortKey.TERRITORIES)}
                     icon={IconSortByTerritories}
-                    tooltip={"Orden por cantidad de territorios"}
+                    tooltip={"Sort by territory count"}
                 />
             </div>
         </div>
@@ -422,7 +422,7 @@ export const WorldPane = (props) => {
         </div>
         {selectedTownPlayersList}
 
-        <div id="nodes-editor-terr-selected-header">Territorio seleccionado:</div>
+        <div id="nodes-editor-terr-selected-header">Selected Territory:</div>
         <div>{selectedTerritoryName}</div>
         <div id="nodes-editor-world-terr-info">
             <div id="nodes-editor-world-terr-info-left">
@@ -436,7 +436,7 @@ export const WorldPane = (props) => {
         </div>
 
         <div id="nodes-editor-nodes-list-container">
-            <div>Recursos:</div>
+            <div>Nodes:</div>
             {territoryNodesList}
 
             { resourceTooltip !== undefined ?
@@ -446,9 +446,9 @@ export const WorldPane = (props) => {
         </div>
 
         <div className="nodes-editor-help">
-            <div>Ayuda:</div>
-            <div>- Selecciona un territorio con click derecho para verlo</div>
-            <div>- Pasa el mouse sobre un recurso de la lista para ver detalles</div>
+            <div>Help:</div>
+            <div>- Select territory with right mouse click to view</div>
+            <div>- Hover over resource node in list for details</div>
         </div>
         
         </>
